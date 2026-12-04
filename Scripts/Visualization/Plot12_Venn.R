@@ -5,7 +5,7 @@
 #   区域内: count + (占三者并集的 %; 并集数只写入 tsv, 2026-11-04 起图中不显示); 圆外标签: 该 CT 在共有 pair 中的显著数 / 该 CT 全部显著数 (占比)
 #   细胞类型用页底共用图例; 圆大小固定 (不按比例); 低饱和配色 (雾蓝 / 鼠尾草绿 / 杏色)
 # 输入: Results/MR/<CT>_AllPairs_results.tsv.gz
-# 输出: Results/Figures/Figures_20261102/Figure_S4.pdf (只出 PDF) + Figure_S4_counts.tsv (长表)
+# 输出: Results/Figures/Figures_20261203/Figure_S4.pdf (只出 PDF) + Figure_S4_counts.tsv (长表)
 # 运行: Rscript Scripts/Visualization/Plot12_Venn.R
 
 source("/scratch/user/tfcui2025/CIMA/Claude_project/Scripts/Visualization/00_common.R")
@@ -85,7 +85,7 @@ fig <- wrap_plots(lapply(METHODS, venn_panel), nrow = 2, byrow = TRUE) +
         legend.key.size = unit(0.45, "cm"), legend.spacing.x = unit(0.3, "cm"))
 
 FIG_W <- 10; FIG_H <- 8
-OUT_DIR <- file.path(PROJ, "Results/Figures/Figures_20261102")
+OUT_DIR <- file.path(PROJ, "Results/Figures/Figures_20261203")
 dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE)
 out <- file.path(OUT_DIR, "Figure_S4.pdf")
 cairo_pdf(out, width = FIG_W, height = FIG_H, family = FONT)

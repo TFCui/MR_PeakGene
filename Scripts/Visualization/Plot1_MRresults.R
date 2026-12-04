@@ -1,39 +1,22 @@
-# Fig1: MR 总体结果 (FDR < 0.1)
-#   每个细胞类型一行: 左 UpSet (Figure 1B; 前 15 个组合, 已含每个方法的显著 pair 数)
-#                    + 右 六方法全显著 pairs 的效应方向一致性环形图 (Figure 1C; 中心 n + SMR/IVW/Egger 一致比例, 底部图例)
+# MR 总体结果 (FDR < 0.1): 论文 Fig 2A-B (CD4 T cell) + S3 Fig (Bn + CD8 T cell)
+#   每个细胞类型一行: 左 UpSet (前 15 个组合, 已含每个方法的显著 pair 数)
+#                    + 右 六方法全显著 pairs 的效应方向一致性环形图 (中心 n + SMR/IVW/Egger 一致比例, 底部图例)
 #   两侧标题画在同一行; 细胞类型标签用 CELL_LAB (Bn / CD4 T cell / CD8 T cell)
-#   CD4 -> Figure_1B_C (正文; Figma 拼成 Figure_1, 默认不重写); Bn (上, 字母 A) + CD8 (下, 字母 B) -> Figure_S3 (补充, 同一页)
+#   CD4 -> tmp/Plot16_MainFigures/panels/fig2_AB.pdf (不带字母; Plot16 拼成 Figure_2 的 A (左 60%) / B (右 40%))
+#   Bn (上, 字母 A) + CD8 (下, 字母 B) -> Figure_S3 (补充, 同一页)
 #   图中阈值写作 p.adj (即各方法 gene 内 BH 后的 *_fdr 列)
-# 另外: 在新 FDR 下检查 24 x 3 个 example pairs 是否仍满足各自类别 (结果只打印到日志, 并写 tmp/example_pairs_check.tsv)
 # 移植自 20261006_paper/Scripts/Plot1_MRresults.sh
-# 输入: Results/MR/<CT>_AllPairs_results.tsv.gz; (对照) 旧 MR_results_formal/<CT>_AllPairs_results.rds
-# 输出: Results/Figures/Figures_20261102/Figure_1B_C.svg (CD4, 只出 SVG) + Figure_S3.pdf (Bn + CD8, 只出 PDF)
-# 运行: Rscript Scripts/Visualization/Plot1_MRresults.R
+# 输入: Results/MR/<CT>_AllPairs_results.tsv.gz
+# 输出: Results/Figures/Figures_20261203/Figure_S3.pdf + tmp/Plot16_MainFigures/panels/fig2_AB.pdf (只出 PDF)
+# 运行: sbatch Scripts/Visualization/Plot1_MRresults_slurm.sh
+# 2026-12-03: 原 Fig 1B-C 移入 Fig 2A-B (导师 C-15); 去掉旧 example pair 对账 (01_example_pairs.R 已删除)
 
 source("/scratch/user/tfcui2025/CIMA/Claude_project/Scripts/Visualization/00_common.R")
-source("/scratch/user/tfcui2025/CIMA/Claude_project/Scripts/Visualization/01_example_pairs.R")
 suppressPackageStartupMessages({ library(patchwork); library(ComplexHeatmap); library(grid); library(scales) })
 
 FDR_CUT <- 0.1
 res_list <- setNames(lapply(CELLS, read_mr), CELLS)
 print(data.table(cell_type = CELLS, n_pairs = sapply(res_list, nrow)))
-
-###------------------------------------------------------------------------------------------------
-### 0. Example pairs: 新 FDR 下是否仍满足类别 (旧 FDR 作对照)
-OLD_MR_DIR <- file.path(BASE, "Results/RunMR/Materials_runMR/20260430_LinkPeakGene_more/MRresult_20260911/MR_results_formal")
-ex_chk <- rbindlist(lapply(CELLS, function(ct) {
-  new <- check_examples(EXAMPLE_PAIRS[[ct]], res_list[[ct]])
-  old_mr <- readRDS(file.path(OLD_MR_DIR, paste0(ct, "_AllPairs_results.rds")))[!is.na(ivw_sigma2) & ivw_sigma2 <= 10]
-  old <- check_examples(EXAMPLE_PAIRS[[ct]], as.data.table(old_mr))
-  new[, `:=`(cell_type = ct, pass_old = old$pass)]
-}))
-setcolorder(ex_chk, c("cell_type", "ord", "cat_id", "gene_id", "peak_id", "in_table", "pass_old", "pass"))
-cat("\n===== Example pairs: pass (new FDR) vs pass_old (paper FDR)\n")
-print(ex_chk[, .(n = .N, in_table = sum(in_table), pass_old = sum(pass_old, na.rm = TRUE), pass_new = sum(pass, na.rm = TRUE)),
-             by = .(cell_type, cat_id)])
-cat("\n----- pairs that changed or fail:\n")
-print(ex_chk[!(pass %in% TRUE) | !(pass_old %in% TRUE) | pass != pass_old], digits = 3)
-fwrite(ex_chk, file.path(TMP_DIR, "example_pairs_check.tsv"), sep = "\t")
 
 ###------------------------------------------------------------------------------------------------
 ### 1. 显著矩阵
@@ -113,11 +96,13 @@ plot_donut <- function(ct) {
 
 ###------------------------------------------------------------------------------------------------
 ### 输出: 每个细胞类型一行 (左 UpSet + 右环形图)
-###   Figure_1B_C : CD4 T cell (正文, 1 页), 只出 SVG (svglite, 文字可编辑), 之后与 Figure_1A 在 Figma 合并为 Fig 1
-###   Figure_S3   : Bn (上) + CD8 T cell (下) 同一页 (补充), 只出 PDF
-OUT_DIR <- file.path(PROJ, "Results/Figures/Figures_20261102")
-dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE)
+###   fig2_AB   : CD4 T cell (正文 Fig 2A-B 的 panel, 不带字母, 由 Plot16 拼图)
+###   Figure_S3 : Bn (上) + CD8 T cell (下) 同一页 (补充), 只出 PDF
+OUT_DIR   <- file.path(PROJ, "Results/Figures/Figures_20261203")
+PANEL_DIR <- file.path(TMP_DIR, "Plot16_MainFigures/panels")
+dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE); dir.create(PANEL_DIR, recursive = TRUE, showWarnings = FALSE)
 ROW_W <- 9; ROW_H <- 3.6
+FIG2_W <- 11   # 2026-12-03: Fig 2A-B 的 panel 加宽 (9 -> 11 in), 拼入 Fig 2 后这一行更矮; S3 仍为 9 in
 COL_W <- c(0.60, 0.40)   # UpSet / 环形图
 TITLE_H <- unit(6, "mm"); SUB_H <- unit(7.5, "mm")   # 标题行 (两侧同一基线) / 环形图标题下的两行说明
 plot_row <- function(ct, row = 1, tag = NULL) {
@@ -144,19 +129,11 @@ plot_page <- function(cts, tags = FALSE) {
   for (i in seq_along(cts)) plot_row(cts[i], i, if (tags) LETTERS[i] else NULL)
   popViewport()
 }
-FIGS <- list(Figure_1B_C = "CD4_Tn_CCR7", Figure_S3 = c("Bn_TCL1A", "CD8_Tn_CCR7"))
-# Figure_1B_C 已在 Figma 中拼成 Figure_1, 默认不重写; 需要重出时设环境变量 PLOT1_WRITE_1BC=1
-# Figure_S3 的每个细胞类型行带 panel 字母 (A = Bn, B = CD8); Figure_1B_C 不带 (字母在 Figma 的 Figure_1 里)
-# Figure_1B_C 只出 SVG (Figma 拼图用); Figure_S3 只出 PDF (直接进论文)
+FIGS <- list(fig2_AB = "CD4_Tn_CCR7", Figure_S3 = c("Bn_TCL1A", "CD8_Tn_CCR7"))
+# Figure_S3 的每个细胞类型行带 panel 字母 (A = Bn, B = CD8); fig2_AB 不带 (字母由 Plot16 打)
 for (nm in names(FIGS)) {
-  if (nm == "Figure_1B_C" && !nzchar(Sys.getenv("PLOT1_WRITE_1BC"))) { msg("Skip ", nm, " (设 PLOT1_WRITE_1BC=1 才重写)"); next }
   cts <- FIGS[[nm]]; h <- ROW_H * length(cts); tg <- (nm == "Figure_S3")
-  if (nm == "Figure_1B_C") {
-    out <- file.path(OUT_DIR, paste0(nm, ".svg"))
-    svglite::svglite(out, width = ROW_W, height = h); plot_page(cts, tg); invisible(dev.off())
-  } else {
-    out <- file.path(OUT_DIR, paste0(nm, ".pdf"))
-    cairo_pdf(out, width = ROW_W, height = h, onefile = TRUE); plot_page(cts, tg); invisible(dev.off())
-  }
+  out <- file.path(if (tg) OUT_DIR else PANEL_DIR, paste0(nm, ".pdf"))
+  cairo_pdf(out, width = if (tg) ROW_W else FIG2_W, height = h, onefile = TRUE); plot_page(cts, tg); invisible(dev.off())
   msg("Saved: ", out)
 }

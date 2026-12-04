@@ -1,11 +1,12 @@
 #!/usr/bin/env Rscript
 # ==============================================================================
-# 2026.10.19  Figure 2: 指定的示例 peak-gene pairs -> Figures_20261102/<set>.pdf (只出 PDF)
+# 2026.10.19  示例 peak-gene pairs (论文 Fig 2C) -> tmp/Plot16_MainFigures/panels/fig2_C.pdf (只出 PDF; 其他 --set 输出 <set>.pdf)
+# 2026-12-03 (导师 C-15): 4 个例子在新 Fig 2 中合成一个 panel (C), 不再画行字母 A-D; 由 Plot16_MainFigures 拼图
 # 选哪些 pair / 在哪一页哪一行: Example_pairs.tsv 中 pair_set == --set 的行 (page, row, type, cell_type, gene_id, peak_id, category)
 #   Figure_2 (默认) = 1 页 4 个 pair: SIDT2 (Bn), RPL11 / ERAP2 / ARPC1B (CD4)
 #   Fig2_selected = 上一版 6 页 (page 1 = 4 个指定 pair; page 2-6 = 每页 Type 1-4 各一个)
-#   原来每个细胞类型 24 个 example 也在 Example_pairs.tsv (pair_set = original_example; 01_example_pairs.R 仍供 Plot1 检查使用)
-# 版面: 每页 4 行 (行标签 A-D), 每行一个 pair, 行内 4 个 panel (不标字母, 下面 a-d 只是说明顺序):
+#   原来每个细胞类型 24 个 example 也在 Example_pairs.tsv (pair_set = original_example, 只作记录)
+# 版面: 每页 4 行 (不标字母), 每行一个 pair, 行内 4 个 panel (不标字母, 下面 a-d 只是说明顺序):
 #   a = 两条轨: caQTL | eQTL (共用 xlim = peak/TSS 中点 ±500 kb); 红色三角 = MR 用到的 SNP; 金色三角 = SMR lead SNP
 #       caQTL 轨不画 P < 1e-8 且不在 MR 中的 variant; 角标 = 红三角 + 进入 MR 的 SNP 数
 #   行标题 = gene | peak (细胞类型, CELL_LAB); 无副标题 (分类型的 pair 集才写 "Type k: ..."); c / d 的回归线都是 lm 实线
@@ -17,7 +18,7 @@
 # 历史: 由 20261006_paper/Scripts/Source_visual/Plot2_scripts_v2.R 移植 (2026-10-09); 2026-10-13 去掉位点 link 图 (panel e),
 #       改为每页 4 个 pair; 旧版图见 Results/Figures/Figures_20261012/
 #
-# 运行: sbatch Scripts/Visualization/Plot2_examples_slurm.sh   (可选: Rscript Plot2_examples_v2.R --outdir DIR --pairs TSV --set PAIR_SET)
+# 运行: sbatch Scripts/Visualization/Plot2_examples_slurm.sh   (可选: Rscript Plot2_examples_v2.R --outdir DIR --pairs TSV --set PAIR_SET --width 20 --height 12 --base 11)
 # ==============================================================================
 
 suppressPackageStartupMessages({
@@ -28,7 +29,7 @@ options(width = 300)
 # ---------------------------- 参数 (试跑 / 全量 只改这里或命令行) -------------
 args    <- commandArgs(trailingOnly = TRUE)
 get_arg <- function(name, default) { i <- match(paste0("--", name), args); if (is.na(i) || i == length(args)) default else args[i + 1] }
-FIG_DIR  <- get_arg("outdir", "/scratch/user/tfcui2025/CIMA/Claude_project/Results/Figures/Figures_20261102")
+FIG_DIR  <- get_arg("outdir", "/scratch/user/tfcui2025/CIMA/Claude_project/tmp/Plot16_MainFigures/panels")
 SEL_FILE <- get_arg("pairs",  "/scratch/user/tfcui2025/CIMA/Claude_project/Scripts/Visualization/Example_pairs.tsv")
 PAIR_SET <- get_arg("set",    "Figure_2")
 
@@ -79,8 +80,8 @@ COL_ERR   <- "#C8D1D9"; COL_REF <- "grey60"; COL_NS <- "grey45"
 WIN_HALF     <- 0.5        # caQTL / eQTL 轨: peak-TSS 中点 ± 0.5 Mb
 CA_HIDE_P    <- 1e-8       # caQTL 轨: P < 1e-8 且不在 MR 中的 variant 不画
 
-PAGE_W <- 22; PAGE_H <- 20; ROWS_PER_PAGE <- 4
-BASE   <- 10
+PAGE_W <- as.numeric(get_arg("width", 20)); PAGE_H <- as.numeric(get_arg("height", 15)); ROWS_PER_PAGE <- 4   # 2026-12-03: 22 x 20 -> 20 x 15 (拼入 Fig 2: 宽度收窄让字号更大, 行高保留到散点不被压扁)
+BASE   <- as.numeric(get_arg("base", 11))
 ANNOT  <- 3.4                                      # annotate 字号 (mm), 约 9.5 pt
 PT_MR  <- 3.6; PT_LEAD <- 5.2; PT_QTL <- 1.5; PT_MARG <- 2.7; LWD <- 1.6
 SUB_SIZE <- BASE + 1                               # panel b-d subtitle 字号 (想再大就改成 BASE + 2)
@@ -309,7 +310,7 @@ marg_subtitle <- function(rf, method, key) {
 }
 
 plot_wnn <- function(gene, peak_seurat, rf) {
-  ttl <- "Marginal Multiomics (across metacells / cell types)"
+  ttl <- "Marginal Multiomics\n(across metacells / cell types)"   # 2026-12-03: 两行, 拼入 Fig 2 后列变窄, 一行会与右侧标题重叠
   if (!(gene %chin% colnames(wnn_rna_log)) || !(peak_seurat %chin% colnames(wnn_peak_log))) return(empty_plot(ttl))
   df <- data.frame(X = as.numeric(wnn_peak_log[, peak_seurat]), Y = as.numeric(wnn_rna_log[, gene]))
   p <- ggplot(df, aes(X, Y)) + geom_smooth(method = "lm", formula = y ~ x, color = "grey30", fill = "grey70", linewidth = LWD, alpha = 0.18)   # 线性回归, 实线 (与 pseudobulk 列同样式)
@@ -327,7 +328,7 @@ plot_wnn <- function(gene, peak_seurat, rf) {
 }
 
 plot_pseudo <- function(gene, peak_seurat, rf) {
-  ttl <- "Marginal Pseudobulk (across individuals)"
+  ttl <- "Marginal Pseudobulk\n(across individuals)"
   if (!(gene %chin% rownames(subject_gene_logcpm)) || !(peak_seurat %chin% rownames(subject_peak_logcpm))) return(empty_plot(ttl))
   df <- data.frame(X = as.numeric(subject_peak_logcpm[peak_seurat, ]), Y = as.numeric(subject_gene_logcpm[gene, ]))
   p <- ggplot(df, aes(X, Y)) +
@@ -418,7 +419,7 @@ make_row <- function(s) {
     plot_annotation(title = sprintf("%s  |  %s  (%s)", s$gene_id, s$peak_id, ct_lab), subtitle = sub,
       theme = theme(plot.title = element_text(size = BASE + 3, face = "bold", hjust = 0),
                     plot.subtitle = element_text(size = BASE, color = "grey30", hjust = 0, margin = margin(b = 4)),
-                    plot.margin = margin(6, 4, 10, 26)))   # 左边距留给行标签 A-D, 不压行标题
+                    plot.margin = margin(6, 4, 10, 6)))   # 2026-12-03: 不再有行标签 A-D, 左边距 26 -> 6
   wrap_elements(full = row)
 }
 
@@ -430,13 +431,12 @@ build_page <- function(pg) {
   rows <- lapply(seq_len(nrow(s_pg)), function(j) make_row(s_pg[j]))
   if (length(rows) < ROWS_PER_PAGE) rows <- c(rows, rep(list(plot_spacer()), ROWS_PER_PAGE - length(rows)))   # 行高保持一致
   ttl <- if (all(is.na(s_pg$type))) NULL else sprintf("Example peak-gene pairs by type (set %d)", match(pg, pages[pages != 1]))
-  wrap_plots(rows, ncol = 1) +   # 每行 (一个 pair) 一个大写标签 A-D; 行内 panel 不再标 a-d
-    plot_annotation(title = ttl, tag_levels = "A", theme = theme(plot.title = element_text(size = BASE + 6, face = "bold", hjust = 0))) &
-    theme(plot.tag = element_text(face = "bold", size = BASE + 8))
+  wrap_plots(rows, ncol = 1) +   # 2026-12-03: 4 行合成 Fig 2C 一个 panel, 不再标行字母
+    plot_annotation(title = ttl, theme = theme(plot.title = element_text(size = BASE + 6, face = "bold", hjust = 0)))
 }
 PAGES <- lapply(pages, build_page)
 
-pdf_file <- file.path(FIG_DIR, paste0(PAIR_SET, ".pdf"))
+pdf_file <- file.path(FIG_DIR, paste0(if (PAIR_SET == "Figure_2") "fig2_C" else PAIR_SET, ".pdf"))
 open_pdf(pdf_file)
 for (p in PAGES) print(p)
 invisible(dev.off())

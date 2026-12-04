@@ -2,7 +2,7 @@
 # Figure S1: 1 页, 2 个 panel: A = pair 内相关 rho_hat, B = 相关性检验的 P 值; 横轴为 pair 内共享 null SNP 数分组,
 #            每组 3 根并排箱子 = 3 个细胞类型 (图例写各细胞类型的全基因组整体 rho 和 P); 说明 (虚线含义 / pair 数) 写在论文 caption
 # 输入: Results/QC/1_OneSampleMR/<CT>_pair_corr.tsv.gz, <CT>_global_rho.tsv
-# 输出: Results/Figures/Figures_20261102/Figure_S1.pdf (只出 PDF)
+# 输出: Results/Figures/Figures_20261203/Figure_S1.pdf (只出 PDF)
 # 运行: Rscript Scripts/Visualization/Plot11_OneSampleMR.R
 
 source("/scratch/user/tfcui2025/CIMA/Claude_project/Scripts/Visualization/00_common.R")
@@ -56,7 +56,7 @@ p2 <- box_plot("p_value", expression(italic(P) * " value of correlation test"), 
 fig <- (p1 | p2) + plot_layout(guides = "collect") + plot_annotation(tag_levels = "A") & theme(legend.position = "top")
 
 FIG_W <- 9.5; FIG_H <- 4.8
-OUT_DIR <- file.path(PROJ, "Results/Figures/Figures_20261102")
+OUT_DIR <- file.path(PROJ, "Results/Figures/Figures_20261203")
 dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE)
 out <- file.path(OUT_DIR, "Figure_S1.pdf")
 cairo_pdf(out, width = FIG_W, height = FIG_H, family = FONT)

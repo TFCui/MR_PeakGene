@@ -1,5 +1,3 @@
-% Adapted from the user-supplied official PLOS template, version 3.8 (Apr 2026).
-% Development exceptions: modular inputs, visible PDF figures, editorial TODOs.
 \documentclass[10pt,letterpaper]{article}
 \ifdefined\pdfminorversion\pdfminorversion=7\fi
 \ifdefined\pdfsuppresswarningpagegroup\pdfsuppresswarningpagegroup=1\fi
@@ -9,7 +7,6 @@
 \usepackage[letterpaper,top=0.85in,bottom=1in,left=1in,right=1in,footskip=0.5in]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{changepage}
-\usepackage{parskip}
 \usepackage{textcomp,marvosym}
 \usepackage{cite}
 % Compatibility alias preserves the existing section sources and citation keys.
@@ -83,8 +80,8 @@
 \renewcommand{\includegraphics}[2][]{%
   \ifdraftfigures\PLOSincludegraphics[#1]{#2}\fi}
 
-\newcommand{\ManuscriptTitle}{Demystifying enhancer-gene linkage using population-scale single-cell multiomics}
-\newcommand{\ShortTitle}{Genetic evidence for immune-cell peak--gene links}
+\newcommand{\ManuscriptTitle}{Demystifying Enhancer-Gene Linkage with Population-Scale Single-Cell Multiomics}
+\newcommand{\ShortTitle}{Genetic evidence for immune-cell peak-gene links}
 
 \begin{document}
 \linenumbers % Continuous numbering, including the draft front matter.
@@ -100,7 +97,11 @@
 \input{sections/methods}
 \FloatBarrier
 \input{sections/acknowledgments}
+\input{sections/author_contributions}
 \bibliography{references}
 \clearpage
 \input{sections/supporting_info}
+\clearpage
+\input{sections/figures}
+\input{tables/motif}
 \end{document}

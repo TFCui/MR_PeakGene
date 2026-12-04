@@ -1,0 +1,142 @@
+% Revision record for the advisor: English version of notes/4_REVISION.md (without the status column).
+% Compiled separately (like supplementary.tex); revision.pdf is synced to Overleaf.
+% One \section{YYYYMMDD} per review round (newest first); one \entry per comment.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{microtype}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setcounter{secnumdepth}{0}
+\pagestyle{plain}
+
+% \entry{ID}{Location}{Comment (verbatim)}{Change}
+\newcommand{\entry}[4]{%
+  \subsubsection*{#1}
+  \textbf{Location:} #2\par
+  \textbf{Comment:}
+  \begin{quote}\color{black!80}\itshape #3\end{quote}
+  \textbf{Change:} #4\par\medskip}
+\newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\cmd}[1]{\texttt{\textbackslash #1}}
+
+\begin{document}
+\raggedright
+\setlength{\parindent}{0pt}
+
+\begin{center}
+  {\Large\bfseries Revisions in response to comments on the Overleaf draft}
+\end{center}
+
+%======================================================================
+\section{20261203}
+
+%----------------------------------------------------------------------
+\subsection{\file{main.tex}}
+
+\entry{C-1}{\file{main.tex}}
+{For each section and subsection, the second paragraph and on need to be indented. See existing PLOS Genetics papers; this is also the formatting style for most of the other journals and scientific writing in general.}
+{We removed the extra spacing between paragraphs and the \cmd{noindent} commands at the start of paragraphs. In both the main text and the supplement, every paragraph after the first in a section or subsection is now indented.}
+
+\entry{C-2}{\file{main.tex}}
+{Also need a section on ``Author Contributions.'' Come up with a version yourself and I will edit it.}
+{We added an Author contributions section after the Acknowledgments (\file{sections/author\_contributions.tex}). This is a draft for you to edit:
+\begin{quote}
+Tengfei Cui collected and preprocessed the data, developed the MR framework and its software implementation, performed all analyses and validation, prepared the figures, and wrote the original draft of the manuscript. Yang Ni and Yuchao Jiang conceived the study, guided the theoretical development of the framework, reviewed all analyses, supervised the project, and reviewed and edited the manuscript. Yuchao Jiang acquired the funding. All authors read and approved the final manuscript.
+\end{quote}}
+
+\entry{C-3}{\file{main.tex}, \file{\textbackslash input\{sections/supporting\_info\}}}
+{Include the full captions here including the sub panels.}
+{Each S Fig and S Table entry under Supporting information now carries its full caption, including the panel descriptions and table notes, matching the supplement.}
+
+\entry{C-4}{\file{main.tex}, \file{\textbackslash end\{document\}}}
+{Put the Figures and Tables in the very end of the document. Figures first and Tables last. Also captions for Figure 3 are currently split into two pages and there is a table in between. Reduce the size of Figure 3 if needed.}
+{We moved the main figures to the end of the document, after Supporting information, with one figure per page and Table 1 last. Fig 3 was reduced so that its caption is no longer split across pages, and the captions of the figures at the end are single-spaced.}
+
+%----------------------------------------------------------------------
+\subsection{\file{sections/abstract.tex}}
+
+\entry{C-5}{\file{sections/abstract.tex}}
+{Only use abbreviations if they are going to be reused in the Abstract. I've removed unnecessary ones.}
+{You had already removed the unnecessary abbreviations. The two that remain, MR and QTLs, are both reused within the Abstract, so we made no further change.}
+
+\entry{C-6}{\file{sections/abstract.tex}, ``pinpointed peak-{}-gene'' (applies to the main text and the supplement)}
+{Change all double hyphens to single hyphen throughout the main and supplements. Currently, they are both used. Double hyphens are generally used as a separator within a sentence (e.g., I did not go to school today -{}- the weather is terrible).}
+{We replaced all double hyphens and en dashes in the main text and the supplement with single hyphens (173 instances), including compound terms (peak-gene), paired names (Benjamini-Hochberg), and ranges of numbers, coordinates and panels. Command-line options of PLINK and LDSC and the TikZ drawing code were left unchanged, because the double hyphens there are part of the syntax.}
+
+%----------------------------------------------------------------------
+\subsection{\file{sections/results.tex}}
+
+\entry{C-15}{\file{sections/results.tex}, \cmd{section\{Results\}}}
+{As I was reading the draft, I feel we should reorganize the figures a bit without changing the specifics. Figure1 will just be the current 1A. You do not need the ``A.'' Figure 2 will be: current Figure 1B, Figure 1C, Figure2 (just combine A,B,C,D as one panel), and Figure 3B. Figure 3 will be the current Figure 3A, Figure 3C+D, and Figure 4A+B. Table 1 will be kept as is.}
+{We reorganized the main figures as suggested, without changing their content:
+\begin{itemize}\setlength{\itemsep}{0pt}
+  \item Fig 1: the framework (formerly Fig 1A), without a panel letter.
+  \item Fig 2: A, UpSet plot (formerly Fig 1B); B, effect directions (formerly Fig 1C); C, the four examples combined into one panel (formerly Fig 2A-D); D, GO enrichment (formerly Fig 3B).
+  \item Fig 3: A, Manhattan plots (formerly Fig 3A); B, HiChIP enrichment (formerly Fig 3C); C, overlap with CIMA eRegulons (formerly Fig 3D); D, S-LDSC (formerly Fig 4A); E, GWAS examples (formerly Fig 4B).
+  \item Table 1: unchanged.
+\end{itemize}
+Captions moved with their panels, and figure numbers were updated throughout the main text, Methods and supplement. The paragraph on the examples no longer cites rows A-D one by one; the Fig 2 caption now gives the row order instead. On 20261204 we also corrected two captions: the Fig 3A caption now names only the three CD4 T cell examples from Fig 2C, and the Fig 2 caption now states that S3 Fig shows the Bn cell and CD8 T cell results for both panels A and B. Fig 2 is about 10.8 in tall, above the PLOS limit of 8.75 in; we kept the row height of Fig 2C and will scale the whole figure down at submission.}
+
+\entry{C-16}{\file{sections/results.tex}, first Results subsection, ``(Fig.\textasciitilde 1A)''}
+{You used both ``Fig.'' and ``Fig'' -{}- make them consistent.}
+{When reorganizing the figures (C-15), we changed all figure references to the same form, so the main text, captions and supplement now all read ``Fig 2A'' without a period. ``S1 Fig.'' with a period remains only in the item titles under Supporting information, as PLOS requires.}
+
+\entry{C-17}{\file{sections/results.tex}, the paragraph beginning ``Pooling MR-only links across Bn cells, CD4 T cells, and CD8 T cells''}
+{Move this paragraph to the end of the concordance and discordance section.}
+{We moved this paragraph (GO enrichment) unchanged to the end of the subsection ``Concordance and discordance between causal effects and marginal associations,'' after ``Together, these examples \ldots''.}
+
+\entry{C-18}{\file{sections/results.tex}, the two paragraphs beginning ``We next evaluated whether significant links were enriched for'' and ``We then examined whether MR-only links were enriched in these''}
+{Combine these two paragraphs and reduce the length.}
+{We combined the two paragraphs into one and shortened it from about 260 to 180 words. The paragraph now reports the result of the hypergeometric test directly, describes the MR-only analysis in one sentence, and refers to Methods for the details.}
+
+\entry{C-19}{\file{sections/results.tex}, \cmd{subsection\{Heritability enrichment and candidate target genes for immune-mediated diseases\}}}
+{This section is way too long. Reduce it down to one paragraph or two max. Also incorporate this with the previous section, which is on external validation.}
+{We shortened the subsection from five paragraphs to two (about 870 to 450 words). The S-LDSC paragraph no longer explains the annotation sizes or ends with a summary sentence; the selection of the examples is described in one sentence; and only the \textit{ERAP1} example is described in detail, with \textit{ERBB3} and \textit{THBS3} in one sentence each. Two references cited only in the removed text (the FAVOR database and Zhang et al.\ 2025) were dropped, and the definition of TSS moved to its new first use in Data sources and pre-processing. We did not merge this subsection into the previous one and kept its heading.}
+
+%----------------------------------------------------------------------
+\subsection{\file{sections/methods.tex}}
+
+\entry{C-7}{\file{sections/methods.tex}, \cmd{subsection\{Data sources\}}}
+{Introduce the methods first. Put the subsections ``Data sources'' and ``Analysis settings'' later. You do not want these technical details to steal the thunder. Also combine these two sections into one named ``Data sources and pre-processing''. The current presentation is intertwined (you talk about caQTLs, eQTLs, jump to marginal based data, and then move back to caQTL and eQTL processing).}
+{We merged the two subsections into one, ``Data sources and pre-processing'' (now in \file{sections/data\_preprocessing.tex}), and moved it after the method subsections (after ``Metacell correlation from single-cell multiomics'') and before the downstream analyses. Its paragraphs now follow the order: QTL data; candidate pairs and instruments; alleles and LD; data for the marginal methods; filtering and BH correction; terminology. PBMC is now defined in ``Metacell correlation from single-cell multiomics.''}
+
+\entry{C-8}{\file{sections/methods.tex}, \cmd{subsection\{Causal IVW\}}}
+{Combine ``Causal IVW'' and ``Causal Egger'' into one subsection. Also the (sub)section names can general... \upshape[The rest of this comment was cut off in the exported text.]}
+{We merged the two subsections into ``MR with correlated instruments.'' All method subsections now have general names: ``Summary-data-based MR,'' ``Combining the causal tests,'' ``Pseudobulk correlation across individuals,'' and ``Metacell correlation from single-cell multiomics.'' The method names used in the Results (causal IVW, causal Egger and so on) are unchanged.}
+
+\entry{C-9}{\file{sections/methods.tex}, ``The Cauchy combination test (CCT)''}
+{All abbreviations need to be consolidated throughput the manuscript. If an abbreviation is only used only (e.g., CCT in this case), you do not need to introduce it. Also do not introduce abbreviations twice (e.g., MR is introduced multiple times, as well as caQTL and eQTL etc.). An abbreviation should also be introduced only the first time it is used.}
+{In the main text (Introduction, Results, Discussion and Methods, in that order, together with the figure captions), each abbreviation is now defined only at its first use:
+\begin{itemize}\setlength{\itemsep}{0pt}
+  \item Repeated definitions were removed for MR, SNP, LD, CIMA, eQTL/caQTL, eRegulon, NOME, InSIDE, WNN, GLS, CPM, S-LDSC and the seven diseases.
+  \item Abbreviations used only once (BMI, LIML, CCT, TF-IDF, ALT) are no longer introduced.
+  \item The definitions of BH, TSS and SLE moved to their first use, and definitions were added for MAF and FDR.
+\end{itemize}
+The supplement, as a separate document, defines each abbreviation once at its first use (MR, IVW, SMR, LD, GLS, TF, caQTL/eQTL, CIMA, BH, GWAS, S-LDSC, eRegulon) and spells out terms used only once (PCHi-C, PBMC, WNN). The Abstract was not changed. QTL is not defined separately, because it follows from the eQTL and caQTL definitions, and the disease abbreviations in the rows of S4 Table are kept.}
+
+\entry{C-10}{\file{sections/methods.tex}, ``The Cauchy combination test (CCT)'' (same place as C-9)}
+{Abbreviations need to be consolidated throughout the manuscript. 1. If an abbreviation is only used once, such as CCT in this case, it does not need to be introduced. 2. Abbreviations should be introduced once. MR is introduced multiple times throughput the manuscript, as well as caQTL, eQTL, etc. 3. Abbreviations should also be introduced only the first time they are used.}
+{Addressed together with C-9.}
+
+\entry{C-11}{\file{sections/methods.tex}, the equations in ``Marginal pseudobulk correlations'' and ``Marginal multiomics'' (now ``Pseudobulk correlation across individuals'' and ``Metacell correlation from single-cell multiomics'')}
+{You do not need this equation or the notation of A1 and E1. You do not need this equation or the notation of A2 and E2.}
+{We removed both Spearman equations and the sentences defining $A_1$, $E_1$, $A_2$ and $E_2$. Each is replaced by one sentence of text (``we calculated Spearman's rank correlation between \ldots{} across individuals'' and ``\ldots{} across all 80 metacells'').}
+
+\entry{C-12}{\file{sections/methods.tex}, \cmd{subsection\{Enrichment for external regulatory references\}}}
+{This section needs to be significantly reduced to one or two paragraphs max. It's only for validation.}
+{We shortened the subsection from three paragraphs to two (about 560 to 300 words). The six reference datasets are now listed by name with citations, and their processing (HiChIP $Q<0.1$, PCHi-C CHiCAGO score $\geq 5$, GTEx $P<0.05$, and liftOver) is summarized in one sentence. The paragraph on the test keeps all equations and the \texttt{phyper} code; only its sentences were merged.}
+
+\entry{C-13}{\file{sections/methods.tex}, \cmd{subsection\{Allele orientation\}}}
+{Put this section in the supplementary text.}
+{We moved this subsection into S1 Text, Section 6 (MR-Egger), merging it with the existing paragraph on orientation into an ``Allele orientation'' paragraph. That paragraph now also states that the corresponding row and column of the LD matrix $\boldsymbol{R}$ are flipped, and that S2 Fig compares causal Egger with and without this orientation across 176,545 pairs. The three cross-references to this subsection in the main text now read ``(S1 Text, Section 6),'' and the causal Egger paragraph in Methods also cites S2 Fig.}
+
+\entry{C-14}{\file{sections/methods.tex}, \cmd{subsection\{Error correlation due to sample overlap\}}}
+{Put this section in the supplementary text.}
+{The first paragraph (motivation, $1/\bar{F}$, $\chi^2>32.8$) repeated material already in S1 Text, Section 4, so we removed it. The second and third paragraphs (LD pruning of null SNPs and the two estimates) were moved into S1 Text, Section 4, as an ``Empirical estimate'' paragraph. The two cross-references in the main text now read ``(S1 Text, Section 4),'' and ``as described in the Methods'' was removed from the S1 Fig caption.}
+
+\end{document}

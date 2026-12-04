@@ -6,8 +6,8 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=48G
 #SBATCH --time=02:00:00
-# Figure 4 (原 Fig10): S-LDSC Combined + MR-only link + GWAS pair; 2026-11-11: 3 个 pair 一行 (ERAP1 / ERBB3 / THBS3); 不再输出 Figure_S4
-# 输出: Results/Figures/Figures_20261102/Figure_4.pdf (只出 PDF)
+# Fig 3D-E (原 Figure 4): S-LDSC Combined + MR-only link + GWAS pair; 输出 tmp/Plot16_MainFigures/panels/fig3_D.pdf, fig3_E.pdf
+# 由 Plot16_MainFigures 拼入 Figure_3
 # 提交: cd /scratch/user/tfcui2025/CIMA/Claude_project && mkdir -p Scripts/Visualization/logs && sbatch Scripts/Visualization/Plot10_Combined_slurm.sh
 
 PROJ=/scratch/user/tfcui2025/CIMA/Claude_project

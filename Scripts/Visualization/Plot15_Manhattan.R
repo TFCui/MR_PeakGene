@@ -1,8 +1,8 @@
-# Plot15 (论文暂定 S7 Fig + 正文 Figure 3A): 全基因组 Manhattan 图 (全部候选 peak–gene pair)
+# Plot15 (论文 S7 Fig + 正文 Fig 3A; 2026-12-03 主图重组后 3A 仍为 Fig 3A, 例子 pair 在 Fig 2C): 全基因组 Manhattan 图 (全部候选 peak–gene pair)
 # Figure S7: 3 页 (8.5 x 11 in), 每个 CT 一页, 6 条轨道 (Causal SMR / IVW / Egger / Joint, Marginal Multiomics / Pseudobulk)
 # Figure 3A: CD4 T cell (EX_CT) 的三条同向 Manhattan 轨道: Causal Joint / Marginal Multiomics / Marginal Pseudobulk
 #   (2026-11-04 起从 S7 第 1 页移入正文 Figure 3, 原为 Joint / Multiomics 的 Miami 图; 2026-11-06 改为三条同向并加 Pseudobulk);
-#   这里只构建并 saveRDS 到 tmp/Plot15_Manhattan/manhattan3_CD4.rds, 由 Plot9_GO_GRN.R 读入拼图 (改 3A 后要先跑本脚本, 再跑 Plot9)
+#   这里只构建并 saveRDS 到 tmp/Plot15_Manhattan/manhattan3_CD4.rds, 由 Plot9_GO_GRN.R 读入后输出 panel PDF (改 3A 后先跑本脚本, 再跑 Plot9、Plot16)
 #   Figure 2 的例子 pair (Example_pairs.tsv 中 pair_set = Figure_2; 改例子只需改这张表) 在其所在 CT 的页面上每条轨道都标,
 #   不显著也标在实际位置 (体现 MR 强、marginal 弱的对比): 洋红菱形点 + 浅洋红底色的粗体标签 (与 top 基因标签同一图层, 互不遮挡)
 # 口径:
@@ -14,7 +14,7 @@
 #   其余按奇偶染色体交替浅灰 / 中灰; 点用 ggrastr 栅格化
 #   top 基因: 过线 pair 中每个 gene 取最强 pair, 按 P 贪心挑选, 同一染色体 5 Mb 内只标一个 (Figure 3A 每轨道 15 个, S7 每轨道 8 个)
 # 输入: Results/MR/<CT>_AllPairs_results.tsv.gz; Scripts/Visualization/Example_pairs.tsv
-# 输出: Results/Figures/Figures_20261102/Figure_S7.pdf (只出 PDF) + Figure_S7_data.tsv (type = count: 每个 CT × 方法的计数; type = label: 标注的基因, panel = Figure_3A / S7_p1–p3)
+# 输出: Results/Figures/Figures_20261203/Figure_S7.pdf (只出 PDF) + Figure_S7_data.tsv (type = count: 每个 CT × 方法的计数; type = label: 标注的基因, panel = Figure_3A / S7_p1–p3)
 #       tmp/Plot15_Manhattan/manhattan3_CD4.rds (Figure 3A 的 patchwork 对象)
 # 运行: Rscript Scripts/Visualization/Plot15_Manhattan.R
 
@@ -200,7 +200,7 @@ pages_ct <- lapply(seq_along(CELLS), function(j) {
 })
 
 FIG_W <- 8.5; FIG_H <- 11
-OUT_DIR <- file.path(PROJ, "Results/Figures/Figures_20261102")
+OUT_DIR <- file.path(PROJ, "Results/Figures/Figures_20261203")
 dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE)
 out <- file.path(OUT_DIR, "Figure_S7.pdf")
 cairo_pdf(out, width = FIG_W, height = FIG_H, family = FONT, onefile = TRUE); for (pg in pages_ct) print(pg); invisible(dev.off())

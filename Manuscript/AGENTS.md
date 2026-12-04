@@ -12,6 +12,11 @@ keeping track of what each paragraph should and should not say given the whole p
    in section 4.
 3. `notes/3_LEDGER.md` when needed: verified numbers (section 1), figure ledger, submission,
    Overleaf sync, update log.
+4. `notes/4_REVISION.md`: reviewer (advisor / co-author) comments and revisions, one section per
+   round, organized by file; reviewers' direct suggestions are accepted by default; each comment
+   with its final change and status (pending / done / not changed).
+   `revision.tex` (compiled to `revision.pdf`, synced to Overleaf) is its English version for the
+   advisor, without the status column; update it in the same round.
 Do not create other notes files. Continue from the actual files, not from chat history.
 
 ## Red lines

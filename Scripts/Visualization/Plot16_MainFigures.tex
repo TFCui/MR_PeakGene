@@ -1,0 +1,51 @@
+% Plot16: 论文主图 Figure 2 / Figure 3 的拼图 (2026-12-03, 导师 C-15 主图重组)
+%   各 panel 由 R 脚本按自然尺寸输出为不带字母的 PDF (tmp/Plot16_MainFigures/panels/), 这里按最终印刷宽度 \FW 排版并统一打字母;
+%   includegraphics 对每个 panel 整体缩放 (文字 / 线条 / 点一起缩), 所以 panel 内的相对大小与单独出图时相同。
+%   Figure 2: A-B = fig2_AB (Plot1, CD4 T cell UpSet | 环形图, 字母 B 在 60% 处); C = fig2_C (Plot2, 4 个例子); D = fig2_D (Plot9, GO BP | MF)
+%   Figure 3: A = fig3_A (Plot15 -> Plot9, Manhattan); B = fig3_B (Plot13 -> Plot9, HiChIP); C = fig3_C (Plot9, GRN);
+%             D = fig3_D (Plot10, S-LDSC); E = fig3_E (Plot10, 3 个 GWAS 例子)
+% 编译: bash Scripts/Visualization/Plot16_MainFigures.sh (分别以 \FIG = 2 / 3 编译, 输出 Results/Figures/Figures_20261203/Figure_2.pdf / Figure_3.pdf)
+\ifdefined\FIG\else\def\FIG{2}\fi
+\documentclass[border=3pt]{standalone}
+\usepackage{graphicx,tikz}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand\familydefault{\sfdefault}
+\usetikzlibrary{calc}
+\graphicspath{{panels/}}
+
+\newlength{\FW}\setlength{\FW}{7.3in}       % 最终图宽 (不含左侧字母列)
+\newlength{\GAP}\setlength{\GAP}{0.10in}    % panel 之间的竖向间距
+\newlength{\HG}\setlength{\HG}{0.12in}      % 同一行 panel 之间的横向间距
+\tikzset{tag/.style={inner sep=0pt, font=\sffamily\bfseries\fontsize{11}{11}\selectfont, anchor=north west},
+         pnl/.style={inner sep=0pt, anchor=north west}}
+
+\begin{document}
+%% ---------------------------------------------------------------- Figure 2
+\ifnum\FIG=2
+\begin{tikzpicture}
+\node[pnl] (ab) at (0,0) {\includegraphics[width=\FW]{fig2_AB.pdf}};
+\node[pnl] (c) at ([yshift=-\GAP]ab.south west) {\includegraphics[width=\FW]{fig2_C.pdf}};
+\node[pnl] (d) at ([yshift=-\GAP]c.south west) {\includegraphics[width=\FW]{fig2_D.pdf}};
+\node[tag] at ([xshift=-0.12in]ab.north west) {A};
+\node[tag] at ($(ab.north west)!0.6!(ab.north east)$) {B};
+\node[tag] at ([xshift=-0.12in]c.north west) {C};
+\node[tag] at ([xshift=-0.12in]d.north west) {D};
+\end{tikzpicture}
+\fi
+%% ---------------------------------------------------------------- Figure 3
+\ifnum\FIG=3
+\newlength{\TW}\setlength{\TW}{\dimexpr(\FW-2\HG)/3\relax}   % 第 2 行三个 panel 的宽度
+\begin{tikzpicture}
+\node[pnl] (a) at (0,0) {\includegraphics[width=\FW]{fig3_A.pdf}};
+\node[pnl] (b) at ([yshift=-\GAP]a.south west) {\includegraphics[width=\TW]{fig3_B.pdf}};
+\node[pnl] (c) at ([xshift=\HG]b.north east) {\includegraphics[width=\TW]{fig3_C.pdf}};
+\node[pnl] (d) at ([xshift=\HG]c.north east) {\includegraphics[width=\TW]{fig3_D.pdf}};
+\node[pnl] (e) at ([yshift=-\GAP]b.south west) {\includegraphics[width=\FW]{fig3_E.pdf}};
+\node[tag] at ([xshift=-0.12in]a.north west) {A};
+\node[tag] at ([xshift=-0.12in]b.north west) {B};
+\node[tag] at ([xshift=-0.10in]c.north west) {C};
+\node[tag] at ([xshift=-0.10in]d.north west) {D};
+\node[tag] at ([xshift=-0.12in]e.north west) {E};
+\end{tikzpicture}
+\fi
+\end{document}

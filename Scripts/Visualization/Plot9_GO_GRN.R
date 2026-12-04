@@ -1,4 +1,7 @@
-# Figure 3 (2026-11-06 版, 5 个 panel, 按行排): A = CD4 T cell 的三条同向 Manhattan 轨道 (Causal Joint / Marginal Multiomics / Marginal Pseudobulk;
+# 2026-12-03 (导师 C-15, 主图重组): 本脚本不再拼 Figure 3, 只输出各 panel 的 PDF (不带字母) 到 tmp/Plot16_MainFigures/panels/, 由 Plot16_MainFigures 拼图:
+#   fig2_D.pdf = GO BP | MF (新 Fig 2D); fig3_A.pdf = 三条 Manhattan (新 Fig 3A); fig3_B.pdf = HiChIP (新 Fig 3B); fig3_C.pdf = GRN CD4 T cell (新 Fig 3C)
+#   以下是旧 Figure 3 的说明 (panel 内容不变, 字母以新图为准)
+# 旧 Figure 3 (2026-11-06 版, 5 个 panel, 按行排): A = CD4 T cell 的三条同向 Manhattan 轨道 (Causal Joint / Marginal Multiomics / Marginal Pseudobulk;
 #           2026-11-06 前为 Joint / Multiomics 的 Miami 图);
 #           B / C = MR-Only gene 的 GO 富集 (DAVID; BP | MF 同一行);
 #           D = MR-Only link 与 HiChIP 的分箱校准图 (S5 panel E 的同一口径, 由 Plot13_MROnly_ObsExp.R 存 rds; S5 仍保留 6 个库);
@@ -25,13 +28,14 @@
 #   (流程见 Scripts/Pipeline.md 3.5); 统计量已在 Valid5_GRN 中算好, 这里只画图; 说明 (阈值 / GRN 集合 / pair 数) 写在论文 caption
 # 输入: Results/Validation/Valid5_GRN/GRN_sig_counts_by_method.tsv, GRN_summary.tsv; A 的输入: tmp/Plot15_Manhattan/manhattan3_CD4.rds; D 的输入: tmp/Plot13_MROnly/hichip_fig3.rds
 #
-# 输出: Results/Figures/Figures_20261102/Figure_3.pdf + Figure_S8.pdf (只出 PDF)
+# 输出: tmp/Plot16_MainFigures/panels/fig2_D.pdf, fig3_A.pdf, fig3_B.pdf, fig3_C.pdf + Results/Figures/Figures_20261203/Figure_S8.pdf (只出 PDF)
 # 运行: Rscript Scripts/Visualization/Plot9_GO_GRN.R   (小表, 登录节点即可)
 
 source("/scratch/user/tfcui2025/CIMA/Claude_project/Scripts/Visualization/00_common.R")
 suppressPackageStartupMessages({ library(patchwork); library(scales) })
 
-OUT_DIR <- file.path(PROJ, "Results/Figures/Figures_20261102")
+OUT_DIR   <- file.path(PROJ, "Results/Figures/Figures_20261203")
+PANEL_DIR <- file.path(TMP_DIR, "Plot16_MainFigures/panels")
 HEIGHTS <- c(1.5, 1, 0.95)      # A (三条 Manhattan) : 第 2 行 (GO BP | GO MF) : 第 3 行 (HiChIP | GRN) 的高度比 (2026-11-06 第 2 轮: A 1.15 → 1.5)
 LEG_H   <- 2.75                  # C 图例: p.adj 色条高度 (cm), 与 Count 图例同高
 BASE3   <- 11                    # Figure 3 基础字号 (第 2 轮加大, 减少空白感)
@@ -194,20 +198,18 @@ if (!file.exists(HICHIP_RDS)) stop("缺少 ", HICHIP_RDS, ": 先运行 Scripts/V
 p_hichip <- readRDS(HICHIP_RDS) + theme(plot.tag = element_text(face = "bold", size = 18), plot.margin = margin(3, 8, 3, 3))
 
 ###================================================================================================
-### 拼图 (2026-11-06 第 2 轮): A (三条 Manhattan, 通栏) / B = GO BP | GO MF (共用一个字母) / C = HiChIP | D = GRN (CD4 T cell, 横向)
-# 下面 4 图是一个扁平 2 列网格: GRN 的绘图区与 GO MF 左对齐 (方法名与 term 名在同一竖线上); HiChIP 与 GRN 同一行、绘图区等宽对齐;
-#   free(p_hichip) (type = "panel", 2026-11-06 第 3 轮): HiChIP 绘图区不对齐 GO BP 的边框, 向左扩展到字母 C 旁
-grid4 <- wrap_plots(go_panel(CATS[1]), go_panel(CATS[2], legend = TRUE), free(p_hichip), p_or, ncol = 2, widths = c(1, 1), heights = HEIGHTS[2:3])
-fig <- (p_manh / grid4) + plot_layout(heights = c(HEIGHTS[1], sum(HEIGHTS[2:3]))) + plot_annotation(tag_levels = list(c("A", "B", "", "C", "D"))) &
-  theme(plot.tag.position = c(0, 1), plot.tag = element_text(face = "bold", size = 18, hjust = 0, vjust = 1))   # tag 画在图的左上角, 不额外占一行 (减少 panel 间空白)
-
-dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE)
-FIG_W <- 13; FIG_H <- 16.5
-out <- file.path(OUT_DIR, "Figure_3.pdf")
-cairo_pdf(out, width = FIG_W, height = FIG_H)
-print(fig)
-invisible(dev.off())
-msg("Saved: ", out)
+### 输出各 panel (2026-12-03, 导师 C-15): 不带字母, 由 Plot16_MainFigures 按新 Fig 2 / Fig 3 拼图; 每个 panel 按自然尺寸出图, 拼图时整体缩放
+dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE); dir.create(PANEL_DIR, recursive = TRUE, showWarnings = FALSE)
+NO_TAG <- theme(plot.tag = element_blank())
+save_panel <- function(p, nm, w, h) {
+  out <- file.path(PANEL_DIR, paste0(nm, ".pdf"))
+  cairo_pdf(out, width = w, height = h); print(p); invisible(dev.off()); msg("Saved: ", out)
+}
+PANEL_SIZE <- list(fig2_D = c(13, 4.8), fig3_A = c(13, 5.2), fig3_B = c(5.4, 4.8), fig3_C = c(5.4, 4.8))   # 宽 x 高 (in); 旧 Figure 3 中: GO 行 13 x 4.8, A 13 x 7.2; 2026-12-03 A 压到 5.2 in 控制 Fig 3 高度
+save_panel((go_panel(CATS[1]) | go_panel(CATS[2], legend = TRUE)) & NO_TAG, "fig2_D", PANEL_SIZE$fig2_D[1], PANEL_SIZE$fig2_D[2])   # GO BP | MF, 共用图例 (在 MF 内)
+save_panel(p_manh & NO_TAG, "fig3_A", PANEL_SIZE$fig3_A[1], PANEL_SIZE$fig3_A[2])
+save_panel(p_hichip + NO_TAG, "fig3_B", PANEL_SIZE$fig3_B[1], PANEL_SIZE$fig3_B[2])
+save_panel(p_or + NO_TAG, "fig3_C", PANEL_SIZE$fig3_C[1], PANEL_SIZE$fig3_C[2])
 
 ### Figure S8: GRN odds ratio, Bn 和 CD8 T cell (从 Figure 3 移出)
 out_s8 <- file.path(OUT_DIR, "Figure_S8.pdf")

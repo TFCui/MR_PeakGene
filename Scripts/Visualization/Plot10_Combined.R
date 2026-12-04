@@ -1,6 +1,8 @@
 # ==============================================================================
-# Figure 4 (原 Fig10): S-LDSC (Combined) + MR-only link / GWAS SNP 位点图
-#   输出: Figures_20261102/Figure_4.pdf (2026-11-11: panel B = Bn ERAP1 / CD4 ERBB3 / CD8 THBS3, 1 行 x 3, 行高加大; 只出 PDF)
+# 论文 Fig 3D-E (原 Figure 4 / 分析编号 Fig10): S-LDSC (Combined) + MR-only link / GWAS SNP 位点图
+#   2026-12-03 (导师 C-15, 主图重组): 不再输出 Figure_4.pdf; 两个 panel 各出一个 PDF (不带字母), 由 Plot16_MainFigures 拼入 Fig 3:
+#     tmp/Plot16_MainFigures/panels/fig3_D.pdf = S-LDSC (原 4A, 改为窄版 SL_W x SL_H, 放在 Fig 3 第 2 行); fig3_E.pdf = 3 个 pair (原 4B)
+#   2026-11-11: panel B = Bn ERAP1 / CD4 ERBB3 / CD8 THBS3, 1 行 x 3, 行高加大
 #         2026-10-29 起不再输出 Figure_S4; 11-10 的试看版 Figure_4_CC1 / Codex1 已删除
 #   panel A = Plot5_SLDSC.R 的 Combined 页 (MR-Only (亮蓝) vs All peaks), 去掉标题和解释文字; 单个面板: 共用 y 轴, GWAS 名在 x 轴, 两根柱紧贴
 #   panel B = Plot8_Link.R 的单 pair 位点图, 精简文字 (只有底部 细胞类型 | GWAS trait; 星号 / 线宽等解释写在论文 caption, 图里不放); 显著 link 统一红色
@@ -8,7 +10,7 @@
 #     行名 (Gene / SNPs / Peak / 5 个方法) 只在最左边一列写一次; 显著 link 在弧线旁标 * / ** / *** (p.adj < 0.05 / 0.01 / 0.001)
 #   选 pair: 下面 PAGES; 数据 = Valid2_SLDSC/SLDSC_all.tsv + tmp/Valid6_GWAS/annot/GWAS_example_candidates_snps.tsv
 #     (2026-11-10: 由 GWAS_MRonly_overlap.tsv (MR FDR < 0.001) 换成 FDR < 0.05 候选池的 SNP 表, 列名相同; C5orf56 只在后者中)
-#   Fig5 / Fig8 及其脚本不动; 本脚本是两者代码的合并拷贝
+#   本脚本由旧 Plot5_SLDSC.R / Plot8_Link.R 的代码合并拷贝而成 (两个旧脚本已于 2026-12-03 删除)
 # 运行: sbatch Scripts/Visualization/Plot10_Combined_slurm.sh   (PLINK / 临时文件 = tmp/plink_fig10/)
 # ==============================================================================
 
@@ -29,10 +31,10 @@ PLINK    <- file.path(CIMA_DIR, "R_package/my_plink/plink")
 REF_DIR  <- file.path(PROJ, "data/ref_chr/hg38")
 OMIX     <- file.path(CIMA_DIR, "Data/OMIX009786")
 LD_DIR   <- file.path(PROJ, "tmp/plink_fig10", paste0("ld_fig10_", Sys.getpid()))   # PLINK / 临时文件放项目 tmp/, 结束自动删除
-FIG_DIR  <- file.path(PROJ, "Results/Figures/Figures_20261102")
+FIG_DIR  <- file.path(PROJ, "tmp/Plot16_MainFigures/panels")   # 2026-12-03: 只出 panel PDF
 PAIR_FILE <- file.path(PROJ, "tmp/Valid6_GWAS/annot/GWAS_example_candidates_snps.tsv")   # 2026-11-10: 候选池 (MR FDR < 0.05), 一行 = pair x trait x GWAS SNP
 EXAMPLE_FILE <- file.path(PROJ, "Results/Validation/Valid6_GWAS/GWAS_Fig4B_examples.tsv")  # 最终清单; 核对 PAGES 都是 recommended
-PDF_FILE  <- file.path(FIG_DIR, "Figure_4.pdf")                                             # 2026-11-11: 3 个 pair 一行
+PDF_D <- file.path(FIG_DIR, "fig3_D.pdf"); PDF_E <- file.path(FIG_DIR, "fig3_E.pdf")       # 2026-12-03: 原 Figure_4 的 A / B 分开输出
 dir.create(FIG_DIR, recursive = TRUE, showWarnings = FALSE)
 dir.create(LD_DIR,  recursive = TRUE, showWarnings = FALSE)
 
@@ -51,9 +53,9 @@ TICK_SEP   <- 0.27                    # 刻度最小间距 (x 轴比例; 2026-11
 N_SNP_TARGET <- 6; SNP_MIN_SEP <- 0.025 # SNP 轨: 每页目标 SNP 数 (含 GWAS SNP) / 最小间距 (x 轴比例)
 LW_RANGE   <- c(1.4, 4.4); LW_NS <- 0.85 # 显著 link 线宽范围; 不显著 link 线宽 (2026-11-06 字号放大后同比加粗)
 BASE_SIZE  <- 16                      # 2026-11-06: 12 -> 16 (图 24 in 宽, 论文里缩到约 0.27 倍, 原 12 pt 缩后只有约 3 pt)
-PAGE_W     <- 16                      # 页宽; 页高 = PAGE_H_A (panel A) + PAGE_H_ROW x panel B 的行数 (2026-11-10: 每行 3 个 pair, 24 -> 16 in, 每个 pair 宽度与原来相近)
-PAGE_H_A   <- 5.0; PAGE_H_ROW <- 9.0; PAIRS_PER_ROW <- 3   # 2026-11-11: 只剩 1 行, 行高 7 -> 9 in
-page_h     <- function(n_pair) PAGE_H_A + PAGE_H_ROW * ceiling(n_pair / PAIRS_PER_ROW)
+PAGE_W     <- 16                      # panel B 宽; 高 = PAGE_H_ROW x 行数 (2026-11-10: 每行 3 个 pair, 24 -> 16 in, 每个 pair 宽度与原来相近)
+PAGE_H_ROW <- 7.2; PAIRS_PER_ROW <- 3   # panel B 每行高度 (2026-11-11: 7 -> 9 in; 2026-12-03: 9 -> 7.2, 拼入 Fig 3 后控制整图高度)
+SL_W <- 7.5; SL_H <- 6.67                                    # 2026-12-03: S-LDSC 单独出图的尺寸 (与 HiChIP / GRN panel 同纵横比, 放在 Fig 3 同一行)
 
 # MR 固定参数 (与 MR 结果一致)
 MIN_SNP <- 3; DEDUP_TOL <- 1e-3; KEEP_ALLELE <- TRUE; P_FLOOR <- 1e-300
@@ -451,7 +453,7 @@ boxed <- function(p, sep = TRUE) {   # pair 图左边缘画一条浅灰细竖线
   wrap_elements(full = g)
 }
 
-build_page <- function(pg) {
+build_grid <- function(pg) {   # panel B: 每行 = 行名列 + PAIRS_PER_ROW 个 pair (2026-12-03: 不再与 S-LDSC 拼页, 也不再留字母位置)
   ps <- lapply(which(PAIRS$page == pg), function(i) {
     pr <- PAIRS[i]; msg(sprintf("  page %d: %s | %s | %s", pg, pr$cell_type, pr$gene_id, pr$peak_id))
     p <- tryCatch(plot_pair(pr, RES[[pr$cell_type]], SNPS[[pr$cell_type]], SCORE_MAX), error = function(e) { msg("    失败: ", conditionMessage(e)); NULL })
@@ -462,31 +464,21 @@ build_page <- function(pg) {
     idx <- ((r - 1) * PAIRS_PER_ROW + 1):(r * PAIRS_PER_ROW)
     c(list(boxed(label_column(), sep = FALSE)), lapply(idx, function(i) if (i <= length(ps)) ps[[i]] else plot_spacer()))
   }), recursive = FALSE)
-  grid_b <- wrap_elements(full = grid::grobTree(patchwork::patchworkGrob(wrap_plots(cells, nrow = n_row, widths = c(0.4, rep(1, PAIRS_PER_ROW)))),
-                                              vp = grid::viewport(y = 0, height = 0.93, just = "bottom")))   # 顶部留出 tag "B" 的位置 (2026-11-06: 字母放大, 0.96 -> 0.93)
-  (wrap_elements(full = p_sldsc) / grid_b) + plot_layout(heights = c(PAGE_H_A, PAGE_H_ROW * n_row)) +
-    plot_annotation(tag_levels = "A") &
-    theme(plot.tag = element_text(face = "bold", size = 32))   # 2026-11-06: 18 -> 32
+  wrap_plots(cells, nrow = n_row, widths = c(0.4, rep(1, PAIRS_PER_ROW)))
 }
 
-# patchworkGrob 构图时要在当前设备上量尺寸, 所以每页在设备打开后再构建; 第一页 print(newpage = FALSE) 防止多出空白页
-# 输出一个文件: Figure_4 = 第 1 页 (正文, 5 个 pair 一行), 只出 PDF; 2026-10-29 起不再输出 Figure_S4 和 SVG
-# 预览: 设环境变量 FIG10_PNG_DIR 则改输出 PNG (每页一张, 供检查版面; 不写 Figures)
+# patchworkGrob 构图时要在当前设备上量尺寸, 所以在设备打开后再构建; print(newpage = FALSE) 防止多出空白页
+# 只用第 1 页 (3 个 pair); 预览: 设环境变量 FIG10_PNG_DIR 则改输出 PNG (检查版面)
 PNG_DIR <- Sys.getenv("FIG10_PNG_DIR")
-pages <- sort(unique(PAIRS$page))
-H <- sapply(pages, function(pg) page_h(sum(PAIRS$page == pg)))
-OUTS  <- list(list(pdf = PDF_FILE, page = pages[1]))
+pg <- sort(unique(PAIRS$page))[1]
+H_E <- PAGE_H_ROW * ceiling(sum(PAIRS$page == pg) / PAIRS_PER_ROW)
 if (nzchar(PNG_DIR)) {
   dir.create(PNG_DIR, showWarnings = FALSE)
-  for (pg in pages) {
-    png(file.path(PNG_DIR, sprintf("pg%d.png", pg)), width = PAGE_W, height = H[pg], units = "in", res = 75, type = "cairo")
-    print(build_page(pg), newpage = FALSE); invisible(dev.off())
-  }
-} else for (o in OUTS) {
-  cairo_pdf(o$pdf, width = PAGE_W, height = H[o$page])
-  print(build_page(o$page), newpage = FALSE)
-  invisible(dev.off())
-  msg("Saved: ", o$pdf)
+  png(file.path(PNG_DIR, "fig3_D.png"), width = SL_W, height = SL_H, units = "in", res = 75, type = "cairo"); print(p_sldsc); invisible(dev.off())
+  png(file.path(PNG_DIR, "fig3_E.png"), width = PAGE_W, height = H_E, units = "in", res = 75, type = "cairo"); print(build_grid(pg), newpage = FALSE); invisible(dev.off())
+} else {
+  cairo_pdf(PDF_D, width = SL_W, height = SL_H); print(p_sldsc); invisible(dev.off()); msg("Saved: ", PDF_D)
+  cairo_pdf(PDF_E, width = PAGE_W, height = H_E); print(build_grid(pg), newpage = FALSE); invisible(dev.off()); msg("Saved: ", PDF_E)
 }
 unlink(LD_DIR, recursive = TRUE)
 msg("All done.")

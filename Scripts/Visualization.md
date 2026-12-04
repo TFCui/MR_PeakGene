@@ -12,10 +12,9 @@
 | 画图代码 | `Scripts/Visualization/Plot<N>_*.R`（重的另有 `*_slurm.sh`） |
 | 共用设置 | `Scripts/Visualization/00_common.R`（路径、细胞类型、方法名/配色、主题、`read_mr()`） |
 | Example pairs 表 | `Scripts/Visualization/Example_pairs.tsv`：`pair_set = original_example`（paper 的 24×3 个，`ord/type/category`）/ `Fig2_selected`（Fig2 实际画的 pair，`page/row/type`） |
-| Example pairs 检查 | `Scripts/Visualization/01_example_pairs.R`（`check_examples()`，Fig1 用） |
 | SLURM 日志 | `Scripts/Visualization/logs/` |
-| 图 / 表 | 论文图表新一版 `Results/Figures/Figures_20261102/`（逐图更新中，尚未更新的图仍以 `Figures_20261027/` 为准）；`Figures_20261027/`（含 Figma 手工拼的 `Figure_1.pdf`）；Fig5–Fig8 等旧图在 `Figures_20261019/`；更早一版 `Figures_20261012/`（只作对比） |
-| 临时文件（PLINK LD 等） | `tmp/` |
+| 图 / 表 | 论文图表当前版 `Results/Figures/Figures_20261203/`（2026-12-03 起，主图重组为 Fig 1–3，补充图和表格一并放在这里）；上一版 `Figures_20261102/`（Fig 1–4，含拼 Fig 1 用的 `Fig0_Schematics.pdf`）；`Figures_20261027/`（含 Figma 手工拼的 `Figure_1.pdf`）；Fig5–Fig8 等旧图在 `Figures_20261019/`；更早一版 `Figures_20261012/`（只作对比） |
+| 临时文件（PLINK LD 等） | `tmp/`；主图 panel 在 `tmp/Plot16_MainFigures/panels/` |
 
 ## 2. 共同约定
 
@@ -42,42 +41,37 @@
 
 ## 3. 各图
 
-脚本编号 `Plot<N>_` 是本项目内部的固定编号，按新增顺序往后排（下一个是 `Plot16_`），**不跟论文图号对应**：论文图会不断修改、合并，图号会变，改号时不改脚本名，只在本表和各小节标题中写“论文当前 … Fig”。输出文件名（`Figure_S1.pdf` 等）跟当前论文图号走。
+脚本编号 `Plot<N>_` 是本项目内部的固定编号，按新增顺序往后排（下一个是 `Plot17_`），**不跟论文图号对应**：论文图会不断修改、合并，图号会变，改号时不改脚本名，只在本表和各小节标题中写“论文当前 … Fig”。输出文件名（`Figure_S1.pdf` 等）跟当前论文图号走。
 
 | 图 | 本项目脚本 | paper 目录原脚本 | 状态 |
 |---|---|---|---|
-| Fig1 MR 总体结果 | `Plot1_MRresults.R` | `Plot1_MRresults.sh` | ✅ |
-| Fig2 Example pairs | `Plot2_examples_v2.R`（`_v1.R` 不再维护） | `Source_visual/Plot2_scripts_v2.R` | ✅ |
+| Fig1 MR 总体结果（论文当前 Fig 2A–B、S3 Fig） | `Plot1_MRresults.R` | `Plot1_MRresults.sh` | ✅ |
+| Fig2 Example pairs（论文当前 Fig 2C） | `Plot2_examples_v2.R` | `Source_visual/Plot2_scripts_v2.R` | ✅ |
 | Fig3 超几何富集 | `Plot3_Hyper.R` | `Plot3_val_Hyper.sh` | ✅（global test 表，不再画图） |
-| Fig4 ROC AUC | `Plot4_AUC.R` | `Plot4_val_AUC.sh` | ✅ |
-| Fig5 S-LDSC | `Plot5_SLDSC.R` | `Plot5_val_SLDSC.sh` Part 2 | ✅（只做第 1 页） |
-| Fig6 Motif | `Plot6_Motif.R` | `Plot6_val_Motif.sh` | ✅（只出 `Motif_all.tsv` + 复制 xlsx） |
-| Fig7 CIMA GRN | `Plot7_GRN.R` | `Plot7_val_GRN.sh` 第 6 节 | ✅ |
-| Fig8 Link + GWAS | `Plot8_Link.R` | `Plot8_val_Link.sh`（已重新设计） | ✅（依赖 Valid6_GWAS） |
-| Fig10 S-LDSC + Link 合成 | `Plot10_Combined.R` | —（Fig5 第 2 页 + Fig8 的代码合并） | ✅（初版，版面已定，pair 可换） |
+| Fig9 GO + HiChIP + GRN（论文当前 Fig 2D、3A–C、S8 Fig） | `Plot9_GO_GRN.R` | — | ✅ |
+| Fig10 S-LDSC + Link（论文当前 Fig 3D–E） | `Plot10_Combined.R` | —（原 Fig5 第 2 页 + Fig8 的代码合并） | ✅ |
 | Fig11 One-sample MR QC（论文当前 S1 Fig） | `Plot11_OneSampleMR.R`（原 `Plot_Sup1_OneSampleMR.R`） | — | ✅ |
 | Fig12 跨细胞类型 Venn（论文当前 S4 Fig） | `Plot12_Venn.R`（原 `Plot_Sup4_Venn.R`） | — | ✅ |
 | Fig13 MR-Only 观测 vs 背景（论文当前 S5 Fig） | `Plot13_MROnly_ObsExp.R` | — | ✅ |
 | Fig14 5 个方法 effect 两两相关与密度矩阵（论文暂定 S6 Fig） | `Plot14_MethodCorr.R` | `Server6_wgen1_plot.sh`（`pairs()` + `smoothScatter`） | ✅ |
 | Fig15 全基因组 Manhattan / Miami 图（论文暂定 S7 Fig） | `Plot15_Manhattan.R` | — | ✅ |
 | Table 5 GWAS 性状汇总（论文暂定 S4 Table；表，不是 Plot） | `Table5_GWASTraits.R` | — | ✅ |
+| Fig16 论文主图 Figure 2 / 3 拼图 | `Plot16_MainFigures.sh` + `.tex` | — | ✅ |
 
-Fig1、Fig2、Fig3（改为表）、Fig8 为 2026-10-13 新版（`Figures_20261019/`）；Fig5 已于 2026-10-13 重跑（`Figures_20261019/`）；Fig4、Fig7 本轮未重跑，现有图在 `Figures_20261012/`，重跑后写到 `Figures_20261019/`。
+2026-12-03 删除了不再产出论文图表的 `Plot2_examples_v1.R`、`Plot4_AUC.R`、`Plot5_SLDSC.R`、`Plot6_Motif.R`、`Plot7_GRN.R`、`Plot8_Link.R`（+ slurm）和 `01_example_pairs.R`，对应小节（原 3.4–3.6、3.8）一并删去；它们的旧输出仍在 `Figures_20261012/`、`Figures_20261019/`。
 
 ### 3.1 Fig1 — MR 总体结果 ✅
 - **脚本**：`Plot1_MRresults.R` + `Plot1_MRresults_slurm.sh`（约 1 分钟）；输入 `Results/MR/<CT>_AllPairs_results.tsv.gz`，FDR < 0.1 判显著（图中写作 p.adj < 0.1）。
-- **输出**（`Figures_20261102/`）：`Figure_1B_C.svg`（CD4 T cell，只出 SVG，`svglite`，9×3.6 in；Figma 拼 `Figure_1` 用，脚本默认不重写，设 `PLOT1_WRITE_1BC=1`（slurm 脚本已设）才重出）+ `Figure_S3.pdf`（只出 PDF，Bn 在上、CD8 T cell 在下，同一页，9×7.2 in，补充用；每个细胞类型一个 panel 字母 A / B，画在每行左上角）。每个 CT 一行，左 UpSet（列宽 0.60）、右环形图（0.40）；两侧标题（细胞类型标签 / “Effect direction”）由 `plot_row()` 用 `grid.text` 画在同一行，环形图标题下两行灰字说明（“Significant in all six methods (p.adj < 0.1)” / “Slices: sign of Causal IVW vs. Marginal Multiomics / Pseudobulk”）：
+- **输出**（2026-12-03 起）：`tmp/Plot16_MainFigures/panels/fig2_AB.pdf`（CD4 T cell，11×3.6 in，不画字母，由 Plot16 拼入 Fig 2A–B）+ `Figures_20261203/Figure_S3.pdf`（Bn 在上、CD8 T cell 在下，同一页，9×7.2 in，补充用；每个细胞类型一个 panel 字母 A / B，画在每行左上角；不再输出 `Figure_1B_C.svg`）。每个 CT 一行，左 UpSet（列宽 0.60）、右环形图（0.40）；两侧标题（细胞类型标签 / “Effect direction”）由 `plot_row()` 用 `grid.text` 画在同一行，环形图标题下两行灰字说明（“Significant in all six methods (p.adj < 0.1)” / “Slices: sign of Causal IVW vs. Marginal Multiomics / Pseudobulk”）：
   - 左：UpSet（前 15 个组合；柱顶数字 45° 倾斜；上方 y 轴名 “Size”（竖排）；右侧条形图标题 "Significant pairs"，两个名字都靠改 `@anno_list[[1]]@label` 实现）；字号：方法名 9、柱顶数字 7.5、右侧数字 8。各方法显著数只打印到日志。
   - 右：六方法全显著的 pair 的环形图——扇区 = Causal IVW 与 Marginal Multiomics / Pseudobulk 的方向关系（都一致 / 只与 Multiomics 不一致 / 只与 Pseudobulk 不一致 / 都不一致），≥3% 扇区标百分比，中心写 n 和 SMR / IVW / Egger 方向一致比例，底部单列图例（2026-11-02 恢复 10-25 之前的写法）；`coord_polar` 四周固定留约 10% 空白，用负的 `plot.margin` / `legend.box.spacing` 抵消。
-- **Figure_1A**：手工示意图（`Figures_20261019/Fig0_Schematics.pdf` 的修改版），`Figures_20261027/Figure_1A.{pdf,svg}`。2026-11-02 版：用户更新的 `Figures_20261102/Fig0_Schematics.pdf`（639×315 pt），SVG 用 poppler 的 `pdftocairo -svg` 转出 `Fig0_Schematics.svg`（`module load GCC/13.2.0 poppler/24.04.0`；文字转为字形路径，不可直接编辑），供 Figma 拼接。
-- **Figure_1**：论文 Fig 1 = 在 Figma 中把 `Fig0_Schematics.svg`（1A）与 `Figure_1B_C.svg`（CD4 T cell）拼接排版的结果，`Figures_20261102/Figure_1.pdf`（手工，非脚本生成，图内已有 A / B / C 标签）。Figma 导出含带 SMask 的透明位图，部分阅读器显示黑底，论文用 Ghostscript 拍平版 `Figure_1_flat.pdf`（`sbatch tmp/Fig1_flatten/flatten_slurm.sh <in.pdf> <out.pdf>`：PDF 1.3、整页 720 ppi、Flate 无损）。
-- **Example pairs 检查**：`check_examples()` 检查 72 个 original example 在新旧 FDR 下是否满足类别，写 `tmp/example_pairs_check.tsv`（2026-10-09：全部满足）。
+- **Figure_1**：论文 Fig 1 = 框架示意图 `Figures_20261102/Fig0_Schematics.pdf`（用户手工绘制，639×315 pt，图内无字母），由 `Plot16_MainFigures.sh` 原样复制为 `Figures_20261203/Figure_1.pdf`。2026-12-02 之前的 Fig 1 是在 Figma 中把它与 `Figure_1B_C.svg` 拼成的 `Figure_1_flat.pdf`（Ghostscript 拍平，`tmp/Fig1_flatten/flatten_slurm.sh`），已不再使用。
 
 ### 3.2 Fig2 — Example pairs ✅
 - **脚本**：`Plot2_examples_v2.R` + `Plot2_examples_slurm.sh`（单个作业，约 7 分钟）。
 - **选 pair**：`Example_pairs.tsv` 中 `pair_set = --set` 的行（`page`、`row`、`type`，默认 `Figure_2`）。`Figure_2` = 1 页：SIDT2 (Bn)、RPL11、ERAP2、ARPC1B (CD4)；`Fig2_selected` = 上一版 6 页。改 pair 只需改这张表再重跑。
 - **方法**：对每个 pair 重跑 QTL 对齐 → 去重 → PLINK LD → GLS IVW/Egger + SMR 取 SNP 层数据；p/FDR/beta 取 MR 表（新 MR 表没有 Egger 截距，用重跑的截距画 Egger 线）。日志对账 IVW/Egger 斜率和 SMR lead SNP。
-- **输出**：`Figures_20261102/Figure_2.pdf`（只出 PDF），1 页，22×20 in；每页 4 行（行标签 A–D，行内 panel 不标字母），每行一个 pair（标题 = gene | peak (细胞类型，`CELL_LAB`)，无副标题；分类型的 pair 集才写 “Type k: …”），列宽 1.2 : 1 : 1 : 1，行内 4 个 panel：
+- **输出**（2026-12-03 起）：`tmp/Plot16_MainFigures/panels/fig2_C.pdf`，20×15 in，由 Plot16 拼入 Fig 2C（原为 `Figure_2.pdf`，22×20 in）；4 行不画字母（原行标签 A–D 去掉），c / d 的标题拆成两行（“Marginal Multiomics” / “(across metacells / cell types)”），尺寸可用 `--width` / `--height` / `--base` 改，每行一个 pair（标题 = gene | peak (细胞类型，`CELL_LAB`)，无副标题；分类型的 pair 集才写 “Type k: …”），列宽 1.2 : 1 : 1 : 1，行内 4 个 panel：
   - a：caQTL / eQTL −log10 P（peak/TSS 中点 ±500 kb；红三角 = MR SNP，金三角 = SMR lead；caQTL 轨不画 P < 1e-8 且不在 MR 中的 variant；两轨间距收紧；角标 = 红三角 + “N SNPs”）；
   - b：MR 散点 + Causal IVW / Egger 线（alpha 0.75、线宽 1.6；不画 SMR 线，保留 lead SNP 标注）；
   - c：Marginal Multiomics (across metacells / cell types)，WNN metacell Spearman；
@@ -102,47 +96,15 @@ Fig1、Fig2、Fig3（改为表）、Fig8 为 2026-10-13 新版（`Figures_202610
   - `Table_1_2_global.tsv`：长表，108 行（3 CT × 6 方法 × 6 金标准），列 `n_gene, sum_N, sum_K, sum_nsig, sum_k, fold, log10_gp, gp, p_txt`（`gp` 在 < 1e-300 时下溢为 0，以 `log10_gp` 为准）。
   - 旧版直方图 `Figures_20261012/Fig3_Hyper.pdf` 保留作对比。
 
-### 3.4 Fig4 — ROC AUC ✅
-- **输入**：`Results/Validation/Valid4_AUC/<CT>_AUC_long.tsv.gz`（`gold_standard` 为 `enhancerAtlas/FANTOM5/...`，`method` 为小写 key）。
-- **脚本**：`Scripts/Visualization/Plot4_AUC.R`
-- **方法**：按 CT × 金标准 × 方法汇总 mean/median/sd；小提琴 + 箱线图，facet = 6 个金标准，0.5 虚线为随机水平。金标准显示名沿用 paper（EnhancerAtlas、FANTOM、4DGenome、GTEx cisQTL、HiChIP、PCHiC）。
-- **输出**：`Fig4_AUC.pdf`，3 页，13×8.5 in。
-
-### 3.5 Fig5 — S-LDSC ✅
-- **输入**：`Results/Validation/Valid2_SLDSC/SLDSC_all.tsv`（`cell_type`、`set`、9 个短名 trait；只有 ext500）。
-- **脚本**：`Scripts/Visualization/Plot5_SLDSC.R`
-- **方法**：enrichment 柱图，不画 s.e.，enrichment raw P < 0.1 的柱子上方标粗体黑色 `*`（ggh4x `facet_grid2`，行 = CT（顺序 CD4 / Bn / CD8，沿用 paper），列 = 9 个 trait：AS, CD, IBD, RA, SLE, MS, T1D, Asthma, PBC）。每个面板 2 根柱：MR-Only（`MROnly`，浅天蓝 `#6FA8DC`）vs All peaks（`pool`，`COL_CONC`）；MR-Only = IVW/Egger/SMR 任一 FDR < 0.1 且 WNN、Pseudo 都不显著的 link 的 peak（2026-10-14 起，不再画 6 个方法）。日志打印 enrichment 表（`enrich_p < 0.1` 标 *）。
-- **第 2 页**：Combined（3 个 CT 的 MR-Only 并集 vs 3 个 CT 的全部候选 peak 并集），1 行 × 9 个 trait，样式同第 1 页（`aspect.ratio = 2`）。
-- **输出**：`Figures_20261019/Fig5_SLDSC.pdf`，2 页，12×7.5 in（旧版 6 方法、FDR 0.05、带 s.e. 的图留在 `Figures_20261012/`）。
-
-### 3.6 Fig6 — Motif ✅
-- **输入**：`Results/Validation/Valid3_Motif/<CT>_motif_enrichment.tsv.gz`
-- **脚本**：`Scripts/Visualization/Plot6_Motif.R`
-- **方法**：只把 3 个 CT 的 motif 富集结果合并成 `Motif_all.tsv`（列与 paper 的 `Motif_details/Motif_all.tsv` 相同，method 名仍为 `IVW/MR_Egger/SMR/CCT/WNN/Pseudo`）；不画 logo、不做 16 个 motif 的表、不生成新的 xlsx。
-  日志里另做两项对照（只打印）：与 paper 旧 `Motif_all.tsv` 逐行比较 p 值和显著数；xlsx 中 16 个目标 motif 在新旧结果下是否显著（p.adjust < 0.05 且 FE > 1）。
-- **2026-10-09 对照结果**：6 个 CT×方法组合（如 Bn 的 IVW/SMR/CCT）与旧结果完全相同，其余前景 peak 数差 1–27 个，p 值随之变化（每组 2–12 个 motif 的显著性翻转）；原因应是旧 Motif 代码的前景用的是旧 FDR 且保留了 sigma2 为 NA 的 pair，前景变了，按 GC/可及性匹配的背景也跟着变（未逐一核实）。
-  16 个目标 motif 中 14 个结论不变；**CD4 JUND（MA0492.1）在 IVW 下不再显著**（SMR 下仍显著）；**CD8 FOSL2::JUND（MA1145.1）在 MR_Egger 下不再显著**（新结果中 6 个方法都不显著）；Bn ELF2 在 MR_Egger 下新变为显著。复制过来的 xlsx 仍是旧数字，用时需注意这两行。
-- **输出**：`Motif_all.tsv`；另把 paper 目录的 `Materials/Fig6_Motif_table.xlsx` 原样复制到图目录（该 xlsx 是本地 Claude Code 结合外部知识手工整理的，数字来自旧结果）。
-- **MR 特异 motif 表**：Valid3 步骤 2 现在直接输出 `Results/Validation/Valid3_Motif/Motif_MR_specific.tsv`（47 个）和文献注释 `Motif_MR_specific_literature.tsv`（见 `Pipeline.md` 3.3）；上面的旧 xlsx（16 个 motif，旧数字）只作对照。
-
-### 3.7 Fig7 — CIMA GRN ✅（2026-10-29 起只保留 OR，并入论文 Figure 3C；2026-11-04 起 Figure 3E 只画 CD4 T cell，Bn / CD8 T cell 移到 Figure S8；S5 Fig 已删除）
+### 3.7 Fig7 — CIMA GRN ✅（论文当前 Fig 3C 只画 CD4 T cell，Bn / CD8 T cell 在 S8 Fig）
 - **输入**：`Results/Validation/Valid5_GRN/GRN_sig_counts_by_method.tsv`、`GRN_summary.tsv`（统计量在 Valid5 中已算好：p.adj（FDR）< 0.05，2×2 Fisher）。
-- **脚本**：旧版 `Plot7_GRN.R`（输出 `Fig7_GRN.pdf`，14×11 in，不再维护）；论文图用 `Plot9_GO_GRN.R`（与 GO 合并，见 3.10；原 `Plot_Sup2_GRN.R` 已删除）。
+- **脚本**：`Plot9_GO_GRN.R`（旧版 `Plot7_GRN.R` 已于 2026-12-03 删除）（与 GO 合并，见 3.10；原 `Plot_Sup2_GRN.R` 已删除）。
 - **方法**：OR（GRN vs 非 GRN），每个细胞类型一个小面板（Bn / CD4 T cell / CD8 T cell），CT 与 CT_HQ 并排（2026-11-04 起为 NPG 藏蓝系浅 / 深 `#A9B4D6` / `#3C5488`，原为 ColorBrewer Paired 蓝），虚线 OR = 1。日志打印 eRegulon 数、与 MR 重叠的 GRN pair 数、计数表、OR 表和最大 Fisher P（1.2e-31，所有比较 P < 1e-30）。原 S5 的 panel A（重叠 pair 数）不再画。
 
-### 3.8 Fig8 — Link + GWAS ✅
-- **脚本**：`Plot8_Link.R` + `Plot8_Link_slurm.sh`（约 3 分钟）。
-- **输入**：`Results/Validation/Valid6_GWAS/GWAS_MRonly_overlap.tsv`（MR-only 强 link 且 peak 内有 GWAS P < 5e-8 的 SNP；按文件顺序给 pair 编号）；MR 结果；QTL + PLINK（只为取 MR SNP）；EnsDb.Hsapiens.v86。
-- **输出**：`Fig8_Link_GWAS.pdf`，一页一个 pair（27 页），14×9 in。只画这一条 peak–gene link，不画其他 peak。
-  - 轨道（上 → 下）：Gene / SNPs / Peak / 5 个方法（SMR、IVW、Egger、Multiomics、Pseudobulk；不画 Causal Joint）各一行 link / x 轴。
-  - Link：FDR < 0.05 = 实线，颜色 = 方向，线宽 ∝ −log10 FDR（所有页共用标尺）；不显著 = 灰色虚线；行标签写 FDR。
-  - 分段 x 轴：peak 中点 ± 1 kb 放大到 35% 宽（灰底），两侧按 bp 线性压缩，刻度写真实位置；peak–TSS < 2 kb 时不压缩。参数 `ZOOM_HALF`、`ZOOM_FRAC`。
-  - SNPs 轨只画放大区内：蓝竖线 = MR instrument（重跑，与 `ivw_n_snp` / SMR lead 对账），金三角 = SMR lead，紫菱形 + rsID = GWAS SNP；副标题写 MR SNP 在窗口内/总数和 GWAS SNP 的 trait、P。
-  - 部分 pair（如 DR1）MR SNP 都在 ±1 kb 外，SNPs 轨只有 GWAS SNP。
-
 ### 3.9 Fig10 — S-LDSC（Combined）+ Link/GWAS 合成图 ✅
-- **脚本**：`Plot10_Combined.R` + `Plot10_Combined_slurm.sh`（约 3–5 分钟，需要 PLINK + EnsDb，用 sbatch）。由 `Plot5_SLDSC.R`（Combined 页）和 `Plot8_Link.R`（单 pair 位点图）的代码合并拷贝而成，**Fig5、Fig8 及其脚本不动**。
-- **输出**（2026-10-29 起）：`Figures_20261102/Figure_4.pdf`（只出 PDF；一页，panel B 1 行 × 5 个 pair，24×11.5 in；页高 = `PAGE_H_A` 4.5 + `PAGE_H_ROW` 7.0 × 行数）；不再输出 `Figure_S4`。行名列宽 0.3，pair 内容缩放 0.99、轨道左右边距缩小，例子之间更紧凑。panel B 的行名（Gene / SNPs / Peak / 5 个方法）只在最左边一列写一次。
+- **脚本**：`Plot10_Combined.R` + `Plot10_Combined_slurm.sh`（约 3–5 分钟，需要 PLINK + EnsDb，用 sbatch）。由原 `Plot5_SLDSC.R`（Combined 页）和 `Plot8_Link.R`（单 pair 位点图）的代码合并拷贝而成（这两个脚本已于 2026-12-03 删除）。
+- **输出**（2026-12-03 起，以此为准）：A、B 分开输出到 `tmp/Plot16_MainFigures/panels/`：`fig3_D.pdf` = S-LDSC（`SL_W` × `SL_H` = 7.5×6.67 in，与 HiChIP / GRN 同纵横比）、`fig3_E.pdf` = 3 个 pair（16 × `PAGE_H_ROW` 7.2 in），都不画字母，由 Plot16 拼入 Fig 3D / 3E；不再输出 `Figure_4.pdf`。
+- **旧输出**（2026-10-29 起）：`Figures_20261102/Figure_4.pdf`（只出 PDF；一页，panel B 1 行 × 5 个 pair，24×11.5 in；页高 = `PAGE_H_A` 4.5 + `PAGE_H_ROW` 7.0 × 行数）；不再输出 `Figure_S4`。行名列宽 0.3，pair 内容缩放 0.99、轨道左右边距缩小，例子之间更紧凑。panel B 的行名（Gene / SNPs / Peak / 5 个方法）只在最左边一列写一次。
 - **2026-11-06 微调**：panel b 的 pair 改为 RGL2 / ERBB3 / POLR2E / ERAP1 (Bn, CD) / GNAS（UBAC2 只有 Asthma，去掉；读 `GWAS_MRonly_overlap.tsv` 时过滤 `trait != "Asthma"`）；配色改 Set3（柱 MR-Only `#8dd3c7` / All peaks `#d9d9d9`，Gene `#80b1d3`，MR SNP `#a29cc9`，GWAS SNP `#bc80bd`，Peak `#fdb462`，红色 link 不变）；`BASE_SIZE` 12→16、A 的 `BS` 12→18、tag 18→32、行名列宽 0.3→0.4、`TICK_SEP` 0.14→0.27、`PAGE_H_A` 4.5→5.0；panel a 图例放图内左上角。
 - **2026-11-10 试看版 `Figure_4_CC1.pdf`**（旧 `Figure_4.pdf` 保留不覆盖）：panel B 换成 `Valid6_GWAS/GWAS_Fig4B_examples.tsv` 第 2 版推荐的 5 个 + 备选 Bn ERAP1（替换只有 SMR 显著的 C5orf56，使三种细胞类型都有例子），2 行 × 3（`PAIRS_PER_ROW = 3`，`PAGE_W` 24 → 16 in，页高 19 in）：Bn ERAP1 / CD4 DR1 / CD4 ERBB3；CD8 GNAS / CD8 TMBIM1 / CD8 THBS3。`PAGES` 改为 `c(cell_type, gene, peak_id)` 并核对都在推荐 / 备选档；pair / GWAS SNP 数据由 `GWAS_MRonly_overlap.tsv`（MR FDR < 0.001）换成候选池 `tmp/Valid6_GWAS/annot/GWAS_example_candidates_snps.tsv`（FDR < 0.05，列名相同；C5orf56 只在后者中）。panel A 不变。
 - **2026-11-11 正式版 `Figure_4.pdf`**：panel B 只留 Bn ERAP1 / CD4 ERBB3 / CD8 THBS3，1 行 × 3，`PAGE_H_ROW` 7 → 9（页面 16 × 14 in）；试看版 `Figure_4_CC1.pdf`、`Figure_4_Codex1.pdf` 和旧 `Figure_4.pdf` 已删除。panel A 不变。
@@ -156,7 +118,8 @@ Fig1、Fig2、Fig3（改为表）、Fig8 为 2026-10-13 新版（`Figures_202610
 
 ### 3.10 Figure 3 — Miami 图 + GO 富集（DAVID）+ HiChIP 校准 + GRN odds ratio ✅（另出 Figure S8）
 - **脚本**：`Plot9_GO_GRN.R`（登录节点，几秒；2026-10-29 由 `Plot9_GO.R` 与 `Plot_Sup2_GRN.R` 合并）。GO 输入为 3 个 CT 合并的 MR-Only gene（`Valid7_GO/DAVID_input/MROnly_genes_all.txt`，4,509 个）在 DAVID 网站的结果 `DAVID_output/DAVIDChartReport_A1BG_2026-10-19.csv`（只含 GO BP / MF）。两个 panel 由其他脚本构建、存 rds 后读入：A 来自 `Plot15_Manhattan.R`（`tmp/Plot15_Manhattan/miami_CD4.rds`，见 3.16），D 来自 `Plot13_MROnly_ObsExp.R`（`tmp/Plot13_MROnly/hichip_fig3.rds`，见 3.14）。改这两个 panel 后先跑对应脚本，再跑 Plot9。
-- **输出**：`Figures_20261102/Figure_3.pdf`（只出 PDF），13×14 in。版式（2026-11-04 第 2 轮）：A 通栏，下面是 2×2 网格（左列 B、C，右列 D、E；A : 网格高度 1.05 : 2，左 : 右宽度 0.85 : 1）。网格是扁平的 `wrap_plots(…, ncol = 2)`，同一行两图的绘图区上下对齐；网格按行排、字母按列走，用自定义 tag 顺序。tag 画在图左上角（`plot.tag.position = c(0, 1)`），不额外占一行，以减少 panel 之间的空白。
+- **输出**（2026-12-03 起，以此为准）：不再拼 `Figure_3.pdf`，改用 `save_panel()` 把 4 个 panel 分别存到 `tmp/Plot16_MainFigures/panels/`（不画字母，`PANEL_SIZE` 宽×高）：`fig2_D.pdf` = GO BP | MF（13×4.8 in，→ Fig 2D）、`fig3_A.pdf` = Manhattan（13×5.2 in，→ Fig 3A）、`fig3_B.pdf` = HiChIP（5.4×4.8 in，→ Fig 3B）、`fig3_C.pdf` = GRN（5.4×4.8 in，→ Fig 3C）；`Figure_S8.pdf` 写到 `Figures_20261203/`。下面各轮描述的是 panel 内容（配色、坐标轴等仍有效），版式和字母以 3.18 为准。
+- **旧输出**：`Figures_20261102/Figure_3.pdf`，13×14 in。版式（2026-11-04 第 2 轮）：A 通栏，下面是 2×2 网格（左列 B、C，右列 D、E；A : 网格高度 1.05 : 2，左 : 右宽度 0.85 : 1）。网格是扁平的 `wrap_plots(…, ncol = 2)`，同一行两图的绘图区上下对齐；网格按行排、字母按列走，用自定义 tag 顺序。tag 画在图左上角（`plot.tag.position = c(0, 1)`），不额外占一行，以减少 panel 之间的空白。
 - **2026-11-06 改版**（以此为准，覆盖下面关于 A 和 2×2 网格的描述）：13×15 in，三行，字母按行 A–E（`tag_levels = "A"`）。A = CD4 T cell 的三条同向 Manhattan 轨道（Causal joint / Marginal multiomics / Marginal pseudobulk，取代 Miami 图；rds 改为 `tmp/Plot15_Manhattan/manhattan3_CD4.rds`，见 3.16）；第 2 行 B GO BP | C GO MF；第 3 行 D HiChIP | E GRN。第 2、3 行各为独立的 1×2 patchwork（`widths = c(1, 1)`），D、E 绘图区等宽、上下对齐；`HEIGHTS = c(1.15, 1, 0.95)`。
 - **2026-11-06 第 2 轮**（以此为准）：13×16.5 in；字母 A、B（GO BP + MF 共用，MF 的 tag 为空）、C（HiChIP）、D（GRN）。A 去掉标题条、加高（`HEIGHTS = c(1.5, 1, 0.95)`），基因名 / 染色体号 / y 刻度放大加粗；下面 4 图为一个扁平 2 列网格（GRN 绘图区与 GO MF 左对齐，C / D 同宽对齐），HiChIP 用 `free(type = "label")` 让 y 轴名紧贴刻度。C = HiChIP：无标签条、无边框，L 形箭头坐标轴（`panel(arrows = TRUE)`），轴名 “Background ratio (K / N)” / “MR-Only ratio (k / n)”，字号 12 / 13。D = GRN 横向条形（`grn_plot_h()`，方法名在 y 轴，无标签条；S8 仍为竖向）。配色改用 `00_common.R` 的 `PAL_FRESH`（取自作者参考色板）：A Causal joint `#3492B2` / Multiomics `#6FC8CA` / Pseudobulk `#8BCF8B`，非显著点 `#E4EAEE` / `#CDD6DC`；GO 色阶 `#04579B → #3492B2 → #6FC8CA → #AADCA9 → #DDF3DE`；HiChIP 分箱 `#04579B`、gene 点 `#AADCA9`、底色 `#F3FBF2`；GRN（含 S8）`#AADCA9` / `#3492B2`。
 - **2026-11-06 第 3 轮**（覆盖第 2 轮的对应项）：A 中 Causal joint 与 Marginal pseudobulk 颜色互换（Joint 薄荷绿 `#8BCF8B`，Pseudobulk 青蓝 `#3492B2`）；B 的 x 轴名 GeneRatio 不加粗，GO 两图底部 margin 16 pt；C 改用 `free(p_hichip)`（type = panel，不再对齐 B 的左边框，向左扩展）；D 去掉边框，改为与 C 相同的 L 形箭头坐标轴，High-quality eRegulons 提亮为 `#58B8D1`（S8 同步）。
@@ -164,7 +127,7 @@ Fig1、Fig2、Fig3（改为表）、Fig8 为 2026-10-13 新版（`Figures_202610
   - A：CD4 T cell 的 Miami 图（见 3.16），用 `wrap_elements` 作为一个 panel；方法名用论文写法（`lab_paper()`：Causal joint / Marginal multiomics）。
   - B = GO BP、C = GO MF（上下排）：dotplot，每个类别按 DAVID FDR 取前 10 个 term（x = GeneRatio，大小 = Count，颜色 = DAVID FDR，图例写作 p.adj，< 1e-10 截为最深色）；term 名按 24 字符折行；不写 gene 数。两个 panel 共用标尺，图例只放在 C 内右下角（p.adj 色条与 Count 图例顶端对齐、同高）。
   - D = MR-Only link 与 HiChIP 的分箱校准图（S5 panel E 的同一口径；`panel(fig3 = TRUE, cart = TRUE)`：边框 / 刻度 / 分箱线条加粗，去掉 0.05 刻度，右下角加粗写 `Fold = 3.28 (P = 6.4e-620)`，用 `coord_cartesian`（x、y 同范围）而不是固定纵横比，以便与 E 在网格中对齐，因此对角线不一定是 45°）；E = GRN odds ratio，只画 CD4 T cell（见 3.7；方法名两行水平、论文写法，图例在图内右上角）。
-- **Figure S8**：`Figures_20261102/Figure_S8.pdf`（10×5.2 in），Bn 和 CD8 T cell 的 GRN odds ratio（2026-11-04 从 Figure 3 移出，口径、配色与 E 相同；标签条只写细胞类型）。
+- **Figure S8**：`Figures_20261203/Figure_S8.pdf`（10×5.2 in），Bn 和 CD8 T cell 的 GRN odds ratio（2026-11-04 从 Figure 3 移出，口径、配色与 E 相同；标签条只写细胞类型）。
 - **配色**（2026-11-04，薄荷色板 `PAL_MINT`，定义在 `00_common.R`：`#EBF5E6` `#C4E9CA` `#9ACDA2` `#6FBD8F` `#47A49D` `#336E99` `#2E4E77`）：A causal 钢蓝 `#336E99`、marginal 薄荷绿 `#6FBD8F`、非显著点浅冷灰交替、例子 pair 柔和珊瑚 `#E07A5F`（全图唯一暖色）；B/C p.adj 浅薄荷 `#C4E9CA` → 深蓝 `#2E4E77`（点带深蓝细描边）；D 分箱深蓝 `#2E4E77`、gene 点 `#9ACDA2`、富集侧底色 `#F5FAF3`、对角线灰；E / S8 cell-type eRegulons 浅薄荷 `#9ACDA2` / high-quality eRegulons 亮青蓝 `#3492B2`；轴线 / 边框统一 `#374151`。
 
 ### 3.11 Fig11 — One-sample MR QC ✅（论文当前 S1 Fig）
@@ -224,6 +187,14 @@ Fig1、Fig2、Fig3（改为表）、Fig8 为 2026-10-13 新版（`Figures_202610
 - **输出**：`Figures_20261102/Table_S4.xlsx`（单 sheet，标题 “S4 Table …”，含脚注）+ `Table_S4.tsv`。
 - **结果（2026-11-05）**：h2（obs）：AS 0.0052、CD 0.0649、IBD 0.3202、RA 0.0132、SLE 0.4567、MS 0.0800、T1D 0.0397。
 
+### 3.18 Fig16 — 论文主图 Figure 2 / Figure 3 拼图 ✅（2026-12-03，导师 C-15 主图重组）
+- **脚本**：`Plot16_MainFigures.sh`（登录节点，几秒）编译 `Plot16_MainFigures.tex`（standalone + TikZ，`texlive/20230313`），分别以 `\FIG = 2 / 3` 编译，输出 `Figures_20261203/Figure_2.pdf`、`Figure_3.pdf`，并把 `Figures_20261102/Fig0_Schematics.pdf` 复制为 `Figure_1.pdf`。
+- **做法**：各 R 脚本按自然尺寸输出不带字母的 panel PDF（`tmp/Plot16_MainFigures/panels/`），tex 按最终印刷宽度 `\FW` = 7.3 in 用 `\includegraphics` 整体缩放排版（panel 内文字、线条一起缩，相对大小与单独出图相同），字母统一为 11 pt 加粗 Helvetica，放在左上角。panel 竖向间距 0.10 in，同一行 panel 横向间距 0.12 in。
+- **Figure 2**（约 7.5×10.8 in）：A–B = `fig2_AB`（Plot1，CD4 T cell UpSet | 环形图，字母 B 在 60% 宽处）；C = `fig2_C`（Plot2，4 个例子，一个 panel）；D = `fig2_D`（Plot9，GO BP | MF）。
+- **Figure 3**（约 7.5×8.6 in）：A = `fig3_A`（Manhattan，Plot15 → Plot9）通栏；第 2 行 B = `fig3_B`（HiChIP，Plot13 → Plot9）、C = `fig3_C`（GRN，Plot9）、D = `fig3_D`（S-LDSC，Plot10）三等宽；E = `fig3_E`（3 个 GWAS 例子，Plot10）通栏。
+- **重跑顺序**：改哪个 panel 就先跑对应脚本（Plot1 / Plot2 / Plot10 用 sbatch；Plot15 → Plot9 在登录节点，Plot9 读 `tmp/Plot15_Manhattan/manhattan3_CD4.rds` 和 `tmp/Plot13_MROnly/hichip_fig3.rds`），再跑 Plot16。预览：`module load GCCcore/13.3.0 Ghostscript/10.03.1` 后用 `gs -sDEVICE=png16m -r150` 转 PNG（放 `tmp/Plot16_MainFigures/preview/`）。
+- Fig 2 高于 PLOS 的 8.75 in 上限，Fig 2C 的行高是作者选择保留的（2026-12-03），投稿时整图按高度缩放。
+
 ## 4. Update History
 - 2026-10-09：建立本文件和 `Scripts/Visualization/`；写好 `00_common.R`、`Plot3_Hyper.R`、`Plot7_GRN.R` 并运行，输出 `Results/Figures/Fig3_Hyper.pdf`、`Fig7_GRN.pdf`。确定：Fig2 出 v1 和 v2；Fig5 只做第 1 页；Fig6 只出 `Motif_all.tsv` 并复制旧 xlsx；Fig8 暂不做。
 - 2026-10-09：新增 `01_example_pairs.R`（example pairs 只保留一份）；写好并运行 `Plot1_MRresults.R`、`Plot4_AUC.R`、`Plot5_SLDSC.R`，输出 Fig1（5 页）、Fig4（3 页）、Fig5（第 1 页）；72 个 example pair 在新 FDR 下全部仍满足类别，沿用不重挑。
@@ -265,3 +236,4 @@ Fig1、Fig2、Fig3（改为表）、Fig8 为 2026-10-13 新版（`Figures_202610
 - 2026-11-06：Figure 3 第 2 轮：PAL_FRESH 渐进配色；A 去标题条、加高、字体加粗；GO BP / MF 共用字母 B；HiChIP（C）改 L 形箭头坐标轴、新轴名；GRN（D）改横向条形、方法名在 y 轴（3.10、3.16）；只更新 Figures_20261102，未进 Manuscript。
 - 2026-11-06：Figure 3 第 3 轮：A 中 Joint / Pseudobulk 颜色互换；B GeneRatio 不加粗、与下一行拉开；C 向左扩展；D 改箭头坐标轴、HQ 提亮 #58B8D1（3.10）。
 - 2026-11-06：Figure S6 / S7 在论文中改为单张图、三页 = panel A / B / C：`Plot14_MethodCorr.R`、`Plot15_Manhattan.R` 的页标题写成 “A   Bn” 等；S6 页内两个矩阵不再标 A / B，只写 “Effect estimate” / “Signed −log10(P)”。
+- 2026-12-03：导师 C-15 主图重组（Fig 1–4 → Fig 1–3）：Plot1 / Plot2 / Plot9 / Plot10 改为输出不带字母的 panel PDF，新增 `Plot16_MainFigures.sh` + `.tex` 统一拼 Figure 2 / 3（3.18）；新图目录 `Figures_20261203/`（Figure_1–3、全部 S 图和表格；S3 / S7 / S8 重跑，渲染与旧版一致）；删除 Plot2_v1、Plot4–Plot8、`01_example_pairs.R` 及其日志。

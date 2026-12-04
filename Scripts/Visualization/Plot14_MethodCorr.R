@@ -13,7 +13,7 @@
 #           B 所有方法共用一个范围 = 合并后 |x| 的 99% 分位 (向上取整)
 #           超出范围的 pair 不进入密度 (直接舍去, 不压到边上); 显示比例写入 tsv
 # 输入: Results/MR/<CT>_AllPairs_results.tsv.gz
-# 输出: Results/Figures/Figures_20261102/Figure_S6.pdf (3 页: Bn / CD4 T cell / CD8 T cell; 每页 A effect + B signed -log10 P)
+# 输出: Results/Figures/Figures_20261203/Figure_S6.pdf (3 页: Bn / CD4 T cell / CD8 T cell; 每页 A effect + B signed -log10 P)
 #       + Figure_S6_cor.tsv (type = cor: 每个 刻度 x CT x 方法对的 r 和 n; type = range: 每个方法的轴范围和显示比例)
 # 运行: Rscript Scripts/Visualization/Plot14_MethodCorr.R
 
@@ -143,7 +143,7 @@ make_page <- function(ct, tag) {   # 两个矩阵上下排 (补充材料页面�
                                   plot.margin = margin(8, 8, 6, 8)))
 }
 
-OUT_DIR <- file.path(PROJ, "Results/Figures/Figures_20261102")
+OUT_DIR <- file.path(PROJ, "Results/Figures/Figures_20261203")
 dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE)
 FIG_W <- 8.5; FIG_H <- 17.6
 out <- file.path(OUT_DIR, "Figure_S6.pdf")

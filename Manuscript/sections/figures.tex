@@ -1,0 +1,39 @@
+% Figures 1-3, placed at the end of the main document (advisor review, 2026-12-03).
+% One figure per page; captions single-spaced (main text stays double-spaced).
+% Main figures regrouped from Fig 1-4 into Fig 1-3 (advisor comment C-15, 2026-12-03).
+\captionsetup[figure]{font=singlespacing}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.7\textheight,keepaspectratio]{Figure_1.pdf}
+\caption{\textbf{Analysis framework.}
+Cell-type-specific Mendelian randomization uses caQTL and eQTL summary statistics to estimate the causal effect of peak accessibility on gene expression. Marginal multiomics measures peak-gene correlations across weighted nearest-neighbor metacells, and marginal pseudobulk measures them across individuals.}
+\label{fig:framework}
+\end{figure}
+\clearpage
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{Figure_2.pdf}
+\caption{\textbf{Peak-gene links identified by causal and marginal methods.}
+\textbf{A} UpSet plot of the 15 largest combinations of methods with significant links (\(\q<0.1\)) in CD4 T cells. Top bars give the size of each combination, and right bars give the number of links for each method.
+\textbf{B} Effect directions among the 1,259 links significant for all six methods (CD4 T cells). Slices compare the sign of the causal IVW estimate with the signs of the two marginal correlations. Bn cell and CD8 T cell results for A and B appear in \nameref{S3_Fig}.
+\textbf{C} Representative peak-gene links; rows from top to bottom: \textit{SIDT2} (Bn cells), \textit{RPL11}, \textit{ERAP2}, and \textit{ARPC1B} (CD4 T cells).
+In each row, the first column shows regional caQTL and eQTL association tracks; red triangles indicate SNPs used as instrumental variables, and yellow triangles mark the lead caQTL SNP. The second column shows SNP effect estimates on peak accessibility and gene expression, together with the causal IVW (red) and causal Egger (blue) fits and the \(P\) values of the four MR-based tests. The third column shows peak accessibility and gene expression across 80 WNN metacells from an external PBMC multiome dataset; each point represents a metacell and is colored by cell type. The fourth column shows the same relationship across individuals, using pseudobulk RNA and ATAC profiles of the indicated cell type; each point represents an individual. In the third and fourth columns, lines indicate linear regression fits, and Spearman correlation coefficients and \(P\) values are reported.
+\textbf{D} Top 10 enriched GO biological process (left) and molecular function (right) terms for genes involved in MR-only links pooled across the three cell types, identified using DAVID. The x-axis shows the gene ratio; dot size and color indicate gene counts and BH-adjusted \(P\) values, respectively.}
+\label{fig:links}
+\end{figure}
+\clearpage
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{Figure_3.pdf}
+\caption{\textbf{Genome-wide significance, regulatory support, and disease relevance of MR-identified peak-gene links.}
+\textbf{A} Genome-wide results of causal joint, marginal multiomics, and marginal pseudobulk in CD4 T cells (85,527 peak-gene pairs). The three CD4 T cell examples in Fig~\ref{fig:links}C (\textit{RPL11}, \textit{ERAP2}, and \textit{ARPC1B}) are marked as diamonds. Results for all six methods and all three cell types are provided in \nameref{S7_Fig}.
+\textbf{B} Overlap of MR-only links pooled across cell types with H3K27ac HiChIP interactions. Light green points represent individual genes. For each gene, $N$ denotes the total number of candidate peaks, $K$ the number of annotated candidate peaks, $n$ the number of significant links, and $k$ the number of significant links supported by the annotation. Genes were divided into eight equally sized groups according to their background overlap ratio ($K/N$). Dark blue points represent the pooled background and MR-only overlap ratios within each group, with 95\% bootstrap confidence intervals. The overall fold enrichment and hypergeometric \(P\) value are reported. Results for the other references are provided in \nameref{S5_Fig}.
+\textbf{C} Enrichment of significant links from each method (\(\q<0.05\)) in CIMA eRegulons (2,520 unique peak-gene pairs) and their high-quality subset (458 pairs), expressed as odds ratios for CD4 T cells. Bn cell and CD8 T cell results appear in \nameref{S8_Fig}.
+\textbf{D} Heritability enrichment estimated using S-LDSC for peaks involved in MR-only links (green) and all candidate peaks (gray) for seven immune-mediated diseases. Peaks were pooled across the three cell types. An asterisk denotes nominal \(P<0.1\).
+\textbf{E} Representative MR-only links, significant for MR-based tests (\(\q<0.05\); red lines) but for neither marginal method (gray dashed lines). Asterisks indicate \(\q<0.05\) (*), \(\q<0.01\) (**), and \(\q<0.001\) (***). GWAS variants overlapping the peaks are shown in purple.}
+\label{fig:validation}
+\end{figure}
+\clearpage

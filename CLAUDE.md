@@ -31,7 +31,7 @@
 | `Results/` | 新结果 |
 | `tmp/` | 中间文件、缓存、临时文件 |
 | `data/ref_chr/hg38` | LD 参考面板（软链接，只读） |
-| `Manuscript/` | 论文 LaTeX 源；规则 `AGENTS.md`，管理文件在 `notes/`（`1_WORKFLOW` / `2_BOARD` / `3_LEDGER`，见第 11 节） |
+| `Manuscript/` | 论文 LaTeX 源；规则 `AGENTS.md`，管理文件在 `notes/`（`1_WORKFLOW` / `2_BOARD` / `3_LEDGER` / `4_REVISION`，见第 11 节） |
 | `paper_reference/` | 核心参考论文 PDF（MR-Egger：Burgess & Thompson 2017 + 附录、GRIP、SMR：Zhu 2016、CIMA Science）；**只读**，Claude Code 和 CodeX 写论文 / 核对方法时可查阅 |
 
 外部数据直接从 `/scratch/user/tfcui2025/CIMA/` 读取，不复制。
@@ -114,7 +114,7 @@ GWAS 只用 9 个：AS、CD、IBD(deLange2017)、RA(Saevarsdottir2022)、SLE(Ben
 
 ## 11. Manuscript 论文稿件
 - 目录 `Manuscript/`：论文 LaTeX 源（主入口 `main.tex`，与 Overleaf 同步）。本地编译：`bash -l tmp/build_ms.sh`（同时编译 `main.tex` 和 `supplementary.tex`）。
-- **论文工作先读 `Manuscript/AGENTS.md`**（规则入口），再读 `Manuscript/notes/1_WORKFLOW.md`（分工、一轮工作卡流程 W1 审读 → 作者回答 → W2 润色 → W3 收卡、润色规范和 scMultiMap 写法对照、prompt）和 `Manuscript/notes/2_BOARD.md`（统一表达、全文地图、全文问题、各小节工作区）。已核对数字、图表台账、投稿要求、Overleaf 同步手册和更新记录在 `Manuscript/notes/3_LEDGER.md`（Figures、格式等改动也记在它的第 5 节）。只有这 4 个 md，不新建零散的笔记文件。
+- **论文工作先读 `Manuscript/AGENTS.md`**（规则入口），再读 `Manuscript/notes/1_WORKFLOW.md`（分工、一轮工作卡流程 W1 审读 → 作者回答 → W2 润色 → W3 收卡、润色规范和 scMultiMap 写法对照、prompt）和 `Manuscript/notes/2_BOARD.md`（统一表达、全文地图、全文问题、各小节工作区）。已核对数字、图表台账、投稿要求、Overleaf 同步手册和更新记录在 `Manuscript/notes/3_LEDGER.md`（Figures、格式等改动也记在它的第 5 节）。导师 / 合作者的审阅意见和逐轮修改记在 `Manuscript/notes/4_REVISION.md`（每轮一节，按文件分；直接修改的 suggestion 默认接受不记录，只记 comment 及其改法和状态）；它的英文版 `Manuscript/revision.tex`（不含状态，编译为 revision.pdf，随 Overleaf 同步）给导师看，每轮一起更新。只有这 5 个 md，不新建零散的笔记文件。
 - 分工：文章架构由作者决定，Claude 实施；Claude 的核心任务是润色英文，并联系全文提醒每段该写 / 不该写什么。作者看过合格的改动直接留在正文；commit 和 Overleaf push 隔一段时间由作者提出后再做。
 - Claude Code 负责全部论文工作；CodeX 只在最后做一次独立审阅。
 - 论文工作只改 `Manuscript/`（生成表格的辅助脚本放 `tmp/Manuscript_tables/`）；`Scripts/`、`Results/`、`paper_reference/` 只读。不 commit / push，除非用户明确要求。
@@ -179,3 +179,6 @@ GWAS 只用 9 个：AS、CD、IBD(deLange2017)、RA(Saevarsdottir2022)、SLE(Ben
 - 2026-11-10：Fig 4B 试看版 `Figure_4_CC1.pdf`（`Plot10_Combined.R`）：panel B 换成推荐的 5 个 example + 备选 Bn ERAP1（2 行 × 3），pair 数据改读 FDR < 0.05 候选池 SNP 表；旧 `Figure_4.pdf` 未覆盖（`Scripts/Visualization.md` 3.9）。
 - 2026-11-11：Fig 4B 定稿为 3 个例子（Bn ERAP1 / CD4 ERBB3 / CD8 THBS3，1 行，行高加大），输出 `Figures_20261102/Figure_4.pdf`，试看版已删除；论文 R4 段落同步只写这 3 个例子。
 - 2026-11-21：清理 `tmp/`（1.2 GB → 65 MB）：删除 GWAS Catalog 原表、Valid6 外部注释缓存、Plot15 Manhattan 缓存、S-LDSC annot_ld（均可重新生成，重跑顺序见 `Scripts/Pipeline.md` 3.6、`Scripts/Visualization.md` 3.16、Valid2 脚本），以及旧的 Overleaf zip / 备份 / 预览图；保留 `*_test/`、`Fig1_flatten/`、`overleaf_draft/`。
+- 2026-12-03：pull 导师 Overleaf 审阅稿（c13e230）；新增 `Manuscript/notes/4_REVISION.md` 记录审阅意见与逐轮修改（第 4、11 节、`Manuscript/AGENTS.md` 随之更新）。
+- 2026-12-03：导师 C-15 主图重组（Fig 1–4 → Fig 1–3）：Plot1 / Plot2 / Plot9 / Plot10 改出不带字母的 panel，新增 `Plot16_MainFigures.sh` + `.tex` 拼 Figure 2 / 3；新图目录 `Results/Figures/Figures_20261203/`（含全部 S 图和表格）；删除 Plot2_v1、Plot4–Plot8、`01_example_pairs.R`（`Scripts/Visualization.md` 3.18）。
+- 2026-12-04：新增 `Manuscript/revision.tex`（4_REVISION 的英文版，给导师；不含状态），`tmp/build_ms.sh` 多编译一份，`tmp/overleaf_sync.sh` 白名单加入 revision.tex / revision.pdf。

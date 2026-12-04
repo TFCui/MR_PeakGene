@@ -1,0 +1,21 @@
+===== Plot1_MRresults Thu Dec  3 23:00:42 CST 2026
+     cell_type n_pairs
+        <char>   <int>
+1:    Bn_TCL1A   40087
+2: CD4_Tn_CCR7   85527
+3: CD8_Tn_CCR7   50931
+Key: <cell_type, n_total>
+     cell_type n_total Causal SMR Causal IVW Causal Egger Causal Joint Marginal Multiomics Marginal Pseudobulk
+        <char>   <int>      <num>      <num>        <num>        <num>               <num>               <num>
+1:    Bn_TCL1A   40087       3534       3977         3361         4406               18179                4924
+2: CD4_Tn_CCR7   85527       8627       9569         7265        10597               37181               17181
+3: CD8_Tn_CCR7   50931       5220       5722         4538         6451               24114                9618
+     cell_type n_all6 five_disc mr3_disc obs_disc
+        <char>  <int>     <int>    <int>    <int>
+1:    Bn_TCL1A    469       115        0      115
+2: CD4_Tn_CCR7   1259       342        1      341
+3: CD8_Tn_CCR7    759       196        1      195
+[23:01:09] Saved: /scratch/user/tfcui2025/CIMA/Claude_project/tmp/Plot16_MainFigures/panels/fig2_AB.pdf
+[23:01:12] Saved: /scratch/user/tfcui2025/CIMA/Claude_project/Results/Figures/Figures_20261203/Figure_S3.pdf
+===== OK
+===== DONE Thu Dec  3 23:01:13 CST 2026

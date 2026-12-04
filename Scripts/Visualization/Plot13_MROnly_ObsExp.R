@@ -9,15 +9,15 @@
 #   至少命中 1 个的 gene 观测 vs 期望 %、对角线以上 % 只写 Figure_S5_summary.tsv (写 caption 用)
 #   6 个 panel (2×3): GTEx / EnhancerAtlas / FANTOM5 / 4DGenome / HiChIP / PCHiC
 # 输入: Results/Validation/Valid1_Hyper/MROnly_gene_overlap_combined.tsv
-# 输出: Results/Figures/Figures_20261102/Figure_S5.pdf (只出 PDF) + Figure_S5_summary.tsv (每库汇总) + Figure_S5_bins.tsv (分箱)
-#       tmp/Plot13_MROnly/hichip_fig3.rds (正文 Figure 3C 的 HiChIP panel: 薄荷色板, 标签条, 无副标题; 2026-11-04)
+# 输出: Results/Figures/Figures_20261203/Figure_S5.pdf (只出 PDF) + Figure_S5_summary.tsv (每库汇总) + Figure_S5_bins.tsv (分箱)
+#       tmp/Plot13_MROnly/hichip_fig3.rds (正文 HiChIP panel (旧 Figure 3C, 2026-12-03 起为 Fig 3B): 薄荷色板, 标签条, 无副标题; 2026-11-04)
 # 运行: Rscript Scripts/Visualization/Plot13_MROnly_ObsExp.R
 
 source("/scratch/user/tfcui2025/CIMA/Claude_project/Scripts/Visualization/00_common.R")
 suppressPackageStartupMessages(library(patchwork))
 
 IN  <- file.path(VAL_DIR, "Valid1_Hyper/MROnly_gene_overlap_combined.tsv")
-OUT_DIR <- file.path(PROJ, "Results/Figures/Figures_20261102")
+OUT_DIR <- file.path(PROJ, "Results/Figures/Figures_20261203")
 DB_ORDER <- c(GTEx = "GTEx", enhancerAtlas = "EnhancerAtlas", FANTOM5 = "FANTOM5", `4DGenome` = "4DGenome", HiChIP = "HiChIP", PCHiC = "PCHiC")
 N_BIN <- 8
 COL_BIN <- "#1F4E79"; COL_GENE <- "#8FB3D3"; COL_DIAG <- "#C44E52"; COL_ENR <- "#F3F7FB"   # 同一蓝色系: 分箱深蓝 / gene 淡蓝 / 富集侧极浅蓝; 对角线柔和红

@@ -8,7 +8,7 @@
 #   - Fig 4B: Valid6_GWAS/GWAS_MRonly_overlap.tsv (strong MR-only link 且 peak 内有该性状 P < 5e-8 的 SNP), 只统计这 7 个性状;
 #     图中展示的基因取自 Plot10_Combined.R 的 PAGES (用正则读出, 避免写两份)
 #   - 来源 / PMID: 脚本里人工整理 (PMID 已用 PubMed 核对: 题目、期刊、年份)
-# 输出: Results/Figures/Figures_20261102/Table_S4.xlsx (单 sheet) + Table_S4.tsv
+# 输出: Results/Figures/Figures_20261203/Table_S4.xlsx (单 sheet) + Table_S4.tsv
 # 运行: Rscript Scripts/Visualization/Table5_GWASTraits.R
 
 source("/scratch/user/tfcui2025/CIMA/Claude_project/Scripts/Visualization/00_common.R")
@@ -16,7 +16,7 @@ suppressMessages({ library(openxlsx); library(scales) })
 
 GWAS_DIR <- file.path(BASE, "R_package/S_LDSC/GWAS_data/selected_sumstats")
 LOG_DIR  <- file.path(BASE, "R_package/S_LDSC/GWAS_data/onk1k_GWAS")
-OUT_DIR  <- file.path(PROJ, "Results/Figures/Figures_20261102")
+OUT_DIR  <- file.path(PROJ, "Results/Figures/Figures_20261203")
 fmt <- function(x) comma(x)
 
 # ---- 1. 性状 (顺序 = Plot10_Combined.R 的 SL_TRAITS) ----
